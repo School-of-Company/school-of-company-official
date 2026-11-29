@@ -6,7 +6,8 @@ export type CatalogCategory =
   | "claude-hook"
   | "codex-skill"
   | "codex-agent"
-  | "codex-hook";
+  | "codex-hook"
+  | "claude-rule";
 
 export type CatalogItem = {
   id: string;
@@ -46,9 +47,14 @@ export type RegisteredRepo = {
 };
 
 // 화면에 보여줄 그룹. 플랫폼(Claude/Codex)은 배지로 따로 표시하고, 그룹은 기능 종류로만 나눕니다.
-export type CatalogGroup = "스킬" | "에이전트" | "훅";
+export type CatalogGroup = "스킬" | "에이전트" | "훅" | "규칙";
 
-export const CATALOG_GROUP_ORDER: CatalogGroup[] = ["스킬", "에이전트", "훅"];
+export const CATALOG_GROUP_ORDER: CatalogGroup[] = [
+  "스킬",
+  "에이전트",
+  "훅",
+  "규칙",
+];
 
 const GROUP_BY_CATEGORY: Record<CatalogCategory, CatalogGroup> = {
   "claude-skill": "스킬",
@@ -57,6 +63,7 @@ const GROUP_BY_CATEGORY: Record<CatalogCategory, CatalogGroup> = {
   "codex-agent": "에이전트",
   "claude-hook": "훅",
   "codex-hook": "훅",
+  "claude-rule": "규칙",
 };
 
 export function groupOf(item: CatalogItem): CatalogGroup {
