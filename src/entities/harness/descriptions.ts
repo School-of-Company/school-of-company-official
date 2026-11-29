@@ -68,6 +68,23 @@ const DESCRIPTIONS: Record<string, string> = {
   spotless:
     "Java·Kotlin 파일을 저장하면 팀 포맷 규칙을 자동 적용합니다 (Gradle 프로젝트)",
   ruff: "Python 파일을 저장하면 포맷과 린트를 함께 정리합니다 (Python 프로젝트)",
+  rustfmt:
+    "Rust 파일을 저장하면 크레이트의 edition에 맞춰 포맷합니다 (Rust 프로젝트)",
+  clippy:
+    "Rust 파일을 저장하면 그 크레이트에 clippy를 돌려 경고를 보여줍니다 (Rust 프로젝트)",
+  // 규칙 — Claude가 항상(또는 해당 파일을 다룰 때) 따르는 팀 관례. `.claude/rules/`에 들어갑니다
+  "test-policy":
+    "핵심 로직은 단위 테스트로 남기고, 회귀·통합 테스트는 개발 중에만 쓰고 커밋 전에 지웁니다",
+  "report-style":
+    "작업 보고를 짧은 문장과 정확한 수치·경로로, 하지 않은 일까지 밝혀 쓰게 합니다",
+  documentation:
+    "README는 기존 형식을 지키고, 코드로 알 수 없는 지식만 docs/에 따로 남기게 합니다",
+  "kotlin-spring-conventions":
+    "ExpectedException, @Transactional 위치, DTO 어노테이션 대상 같은 팀 관례를 지키게 합니다 (Kotlin·Spring 프로젝트)",
+  database:
+    "커밋된 마이그레이션을 고치지 않고, 기존 이름 규칙과 서비스 간 ID 참조 방식을 따르게 합니다",
+  openapi:
+    "API 문서 설명을 간결한 한국어와 합쇼체로, 표준 필드로 대신할 수 있는 말은 빼고 쓰게 합니다",
 };
 
 /** 한글 설명이 있으면 그걸, 없으면 서버가 준 원문 설명으로 폴백합니다. */
