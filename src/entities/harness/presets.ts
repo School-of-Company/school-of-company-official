@@ -60,6 +60,18 @@ export const BUILT_IN_PRESETS: BuiltInPreset[] = [
     name: "+ NestJS",
     itemNames: ["nestjs-arch"],
   },
+  {
+    name: "+ Python",
+    itemNames: ["python-patterns", "python-testing", "ruff"],
+  },
+  {
+    name: "+ FastAPI",
+    itemNames: ["fastapi-arch"],
+  },
+  {
+    name: "+ Rust",
+    itemNames: ["rust-patterns", "rust-testing", "rustfmt", "clippy"],
+  },
 ];
 
 /** 사용자가 저장한 프리셋. 저장한 그대로 복원되도록 항목 id를 그대로 담는다. */
