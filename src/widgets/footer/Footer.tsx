@@ -1,17 +1,16 @@
-import { Logo } from "@/shared/ui";
+import FooterLogo from "./FooterLogo";
 
-export default function Footer() {
+// reserveBottom: 화면 아래에 떠 있는 지원 바(StickyApplyBar)가 있는 페이지에서만 아래 여백을 더 둔다.
+export default function Footer({ reserveBottom = false }: { reserveBottom?: boolean }) {
   return (
-    <footer className="bg-surface pb-28 pt-12">
-      <div className="mx-auto flex max-w-wide flex-col items-center gap-6 px-6 text-center sm:flex-row sm:justify-between sm:text-left sm:px-8 lg:px-10">
-        <div>
-          <Logo idPrefix="footer-logo" className="h-4 w-auto text-fg" />
-          <p className="mt-2 text-xs text-muted">
-            &copy; {new Date().getFullYear()} 스타트업. All rights reserved.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-6 text-xs text-muted">
+    <footer
+      className={`overflow-hidden bg-surface pt-12 sm:pt-16 ${
+        reserveBottom ? "pb-28" : "pb-6 sm:pb-8"
+      }`}
+    >
+      <div className="mx-auto max-w-wide px-6 sm:px-8 lg:px-10">
+        <div className="flex flex-col items-center gap-3 text-center text-xs text-muted sm:flex-row sm:justify-between sm:text-left">
+          <p>&copy; {new Date().getFullYear()} 스타트업. All rights reserved.</p>
           <a
             href="https://github.com/School-of-Company"
             target="_blank"
@@ -20,6 +19,10 @@ export default function Footer() {
           >
             GitHub
           </a>
+        </div>
+
+        <div className="mt-8 sm:mt-10">
+          <FooterLogo />
         </div>
       </div>
     </footer>

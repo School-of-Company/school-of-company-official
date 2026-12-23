@@ -5,7 +5,6 @@ import "./globals.css";
 import { pretendard } from "./fonts";
 import { BRAND } from "@/shared/config";
 import { THEME_SCRIPT } from "@/features/theme-toggle";
-import { SmoothScroll } from "@/shared/ui";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.schoolofcompany.com"),
@@ -13,10 +12,10 @@ export const metadata: Metadata = {
     default: BRAND,
     template: `${BRAND} | %s`,
   },
-  description: `${BRAND}에서 10기 인원을 대상으로 5세대 팀원을 모집합니다`,
+  description: `${BRAND}에서 11기 인원을 대상으로 5세대 팀원을 모집합니다`,
   openGraph: {
     title: `${BRAND}`,
-    description: `${BRAND}에서 10기 인원을 대상으로 5세대 팀원을 모집합니다`,
+    description: `${BRAND}에서 11기 인원을 대상으로 5세대 팀원을 모집합니다`,
     siteName: BRAND,
     type: "website",
   },
@@ -33,7 +32,6 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col font-sans antialiased">
-        <SmoothScroll />
         {children}
         <Analytics />
         <SpeedInsights />

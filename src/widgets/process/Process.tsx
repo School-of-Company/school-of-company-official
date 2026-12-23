@@ -1,9 +1,10 @@
 "use client";
 
 import { cubicBezier, motion } from "framer-motion";
-import { APPLICATION_DEADLINE, PROCESS_STAGE } from "@/shared/config";
-import { EASE_IN_OUT, STAGGER_CHILD, useDeadlinePassed, useReducedMotionSafe } from "@/shared/lib";
-import { Reveal, SectionHeading } from "@/shared/ui";
+import { APPLICATION_DEADLINE } from "@/shared/config";
+import { useDeadlinePassed } from "@/shared/lib";
+import { Container } from "@/widgets/home-v2/deck";
+import { CARD_RADIUS, Eyebrow, Pop, Title } from "@/widgets/home-v2/toss";
 
 function formatDeadlineKorean(iso: string) {
   const parts = new Intl.DateTimeFormat("ko-KR", {
@@ -55,78 +56,39 @@ const STEPS = [
 
 export default function Process() {
   const isOver = useDeadlinePassed(APPLICATION_DEADLINE);
-  const reduceMotion = useReducedMotionSafe();
-  const easeInOut = cubicBezier(...EASE_IN_OUT);
-  const filledCount = PROCESS_STAGE > 0 ? PROCESS_STAGE + 1 : isOver ? 1 : 0;
 
   return (
     <section
       id="process"
-      className={`relative scroll-mt-16 pt-24 sm:pt-32 ${isOver ? "pb-20 sm:pb-24" : ""}`}
+      className={`scroll-mt-16 pt-[clamp(72px,9vw,160px)] ${isOver ? "pb-[clamp(72px,9vw,160px)]" : ""}`}
     >
-      <div className="relative mx-auto max-w-wide px-6 sm:px-8 lg:px-10">
-        <SectionHeading
-          eyebrow="Process"
-          title="모집 일정"
-          description="지원부터 합류까지, 스타트업과 함께하는 여정입니다."
-        />
+      <Container>
+        <Eyebrow center>모집 일정</Eyebrow>
+        <Title center lines={["지원부터 합류까지,", { text: "이렇게 진행됩니다", gradient: true }]} />
 
-        <div className="mb-6 hidden lg:grid lg:grid-cols-4 lg:items-center lg:gap-6">
-          {STEPS.map((step, i) => {
-            const filled = i < filledCount;
-            return (
-              <div key={step.index} className="relative flex items-center justify-center">
-                <span
-                  className={`relative z-10 h-3 w-3 shrink-0 rounded-full ${
-                    filled ? "bg-accent" : "bg-surface2 ring-1 ring-border"
-                  }`}
-                />
-                {i < STEPS.length - 1 && (
-                  <div className="absolute left-1/2 top-1/2 h-px w-[calc(100%+1.5rem)] -translate-y-1/2 bg-border">
-                    <motion.div
-                      className="absolute inset-y-0 left-0 w-full origin-left bg-accent"
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: filled ? 1 : 0 }}
-                      transition={{ duration: reduceMotion ? 0.15 : 1.1, ease: easeInOut }}
-                    />
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-[clamp(40px,5vw,90px)] grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-[1vw]">
           {STEPS.map((step, i) => (
-            <Reveal key={step.index} delay={i * STAGGER_CHILD}>
-              <div className="relative flex h-full flex-col overflow-hidden rounded-card bg-surface p-6 sm:p-8">
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute -right-2 -top-4 select-none text-[5rem] font-black leading-none text-fg/4"
-                >
+            <Pop key={step.index} delay={i * 0.08} className="h-full">
+              <div
+                className={`flex h-full min-h-[clamp(260px,22vw,400px)] flex-col bg-surface p-[clamp(24px,2.4vw,44px)] ${CARD_RADIUS}`}
+              >
+                <p className="text-[clamp(52px,5vw,92px)] font-bold leading-none tracking-[-0.05em] text-accent">
                   {step.index}
-                </span>
-                <p className="relative mb-3 text-xs font-semibold tracking-[0.2em] text-accent-soft">
-                  STEP {step.index}
                 </p>
-                <h3 className="relative text-lg font-bold tracking-tight sm:text-xl">
+                <h3 className="mt-[clamp(20px,2vw,36px)] text-[clamp(22px,2vw,36px)] font-bold tracking-[-0.03em]">
                   {step.title}
                 </h3>
-                <p className="relative mt-3 flex-1 text-sm leading-relaxed text-muted">
+                <p className="mt-3 flex-1 text-[clamp(14px,1.1vw,19px)] leading-relaxed text-muted">
                   {step.body}
                 </p>
-                <p className="relative mt-4 text-sm font-semibold text-accent-soft">
-                  {i === 0
-                    ? isOver
-                      ? "모집이 마감되었습니다"
-                      : DEADLINE_LABEL
-                    : step.timing}
+                <p className="mt-5 text-[clamp(13px,1vw,17px)] font-bold text-accent">
+                  {i === 0 ? (isOver ? "모집이 마감되었습니다" : DEADLINE_LABEL) : step.timing}
                 </p>
               </div>
-            </Reveal>
+            </Pop>
           ))}
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

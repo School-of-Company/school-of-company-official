@@ -1,0 +1,11 @@
+export { default as HeroV2 } from "./HeroV2";
+export { default as Intro } from "./Intro";
+export { default as Stats } from "./Stats";
+export { default as TeamIntro } from "./TeamIntro";
+export { default as FeaturedProjects } from "./FeaturedProjects";
+export { default as Partners } from "./Partners";
+export { default as Crew } from "./Crew";
+export { default as Strengths } from "./Strengths";
+export { default as Contact } from "./Contact";
+export { default as Workflow } from "./Workflow";
+export { default as Manifesto } from "./Manifesto";

@@ -5,6 +5,9 @@ export const BRAND = "스타트업";
 // 지원하기 버튼이 이동할 외부 지원 폼 URL. .env의 NEXT_PUBLIC_APPLY_URL로 관리합니다.
 export const APPLY_URL = process.env.NEXT_PUBLIC_APPLY_URL ?? "";
 
+// 모집 페이지(/recruit) 공개 여부. 기본은 닫힘이며, NEXT_PUBLIC_RECRUITING_OPEN=true 일 때만 열립니다.
+export const RECRUITING_OPEN = process.env.NEXT_PUBLIC_RECRUITING_OPEN === "true";
+
 // 모집 마감(KST). 실시간 카운트다운의 기준 시각입니다. .env의 NEXT_PUBLIC_APPLICATION_DEADLINE으로 관리합니다.
 export const APPLICATION_DEADLINE =
   process.env.NEXT_PUBLIC_APPLICATION_DEADLINE ?? "2026-08-31T23:59:00+09:00";

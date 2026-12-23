@@ -15,8 +15,14 @@ export const THEME_SCRIPT = `
 
 export default function ThemeToggle({ className = "" }: { className?: string }) {
   const toggle = () => {
-    const next = !document.documentElement.classList.contains("dark");
-    document.documentElement.classList.toggle("dark", next);
+    const root = document.documentElement;
+    const next = !root.classList.contains("dark");
+    // 전환 중에는 모든 transition을 꺼서 색이 서서히 변하지 않고 한 번에 바뀌게 한다.
+    root.classList.add("theme-switching");
+    root.classList.toggle("dark", next);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => root.classList.remove("theme-switching")),
+    );
     localStorage.setItem("theme", next ? "dark" : "light");
   };
 

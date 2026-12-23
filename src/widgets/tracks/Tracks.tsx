@@ -1,4 +1,7 @@
-import { Reveal, SectionGlow, SectionHeading } from "@/shared/ui";
+"use client";
+
+import { Container } from "@/widgets/home-v2/deck";
+import { CARD_RADIUS, Eyebrow, Pop, Title } from "@/widgets/home-v2/toss";
 import {
   TRACKS,
   type Track,
@@ -9,9 +12,6 @@ import {
   DesignIcon,
 } from "@/entities/track";
 
-const TRACK_ICON_CLASS =
-  "pointer-events-none absolute -bottom-2 -right-10 h-1/2 w-1/2 text-fg opacity-15 transition-transform duration-300 group-hover:-translate-x-4 group-hover:-translate-y-4 group-hover:scale-125";
-
 const TRACK_ART: Partial<Record<string, typeof FrontendIcon>> = {
   frontend: FrontendIcon,
   backend: BackendIcon,
@@ -20,63 +20,46 @@ const TRACK_ART: Partial<Record<string, typeof FrontendIcon>> = {
   design: DesignIcon,
 };
 
-function TrackCard({
-  track,
-  delay,
-  widthClassName,
-}: {
-  track: Track;
-  delay: number;
-  widthClassName: string;
-}) {
+function TrackCard({ track, delay }: { track: Track; delay: number }) {
   const Icon = TRACK_ART[track.key];
 
   return (
-    <Reveal delay={delay} className={widthClassName}>
-      <div className="group relative flex h-full flex-col overflow-hidden rounded-card bg-surface p-8 transition-[transform,translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-accent/10">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-6 -right-14 h-20 w-20 rounded-full bg-accent/60 blur-2xl"
-        />
-        {Icon && <Icon className={TRACK_ICON_CLASS} />}
-        <div className="relative z-10 mb-8">
-          <h3 className="text-xl font-semibold">{track.name}</h3>
-          <p className="mt-1 text-sm text-accent-soft">{track.enName}</p>
-        </div>
-        <p className="relative z-10 flex-1 text-sm leading-relaxed text-muted">
-          {track.description}
+    <Pop delay={delay} className="h-full">
+      <div
+        className={`group relative flex h-full min-h-[clamp(240px,20vw,380px)] flex-col overflow-hidden bg-surface p-[clamp(24px,2.4vw,44px)] transition-transform duration-500 ease-out hover:-translate-y-1.5 ${CARD_RADIUS}`}
+      >
+        {Icon && (
+          <Icon className="pointer-events-none absolute -bottom-4 -right-8 h-1/2 w-1/2 text-fg opacity-[0.07] transition-transform duration-500 group-hover:-translate-x-3 group-hover:-translate-y-3 group-hover:scale-110" />
+        )}
+        <p className="relative text-[clamp(14px,1.1vw,19px)] font-bold tracking-[-0.01em] text-accent">
+          {track.enName}
         </p>
+        <div className="relative mt-[clamp(28px,3.2vw,56px)]">
+          <h3 className="text-[clamp(24px,2.4vw,44px)] font-bold tracking-[-0.03em]">
+            {track.name}
+          </h3>
+          <p className="mt-3 text-[clamp(14px,1.1vw,19px)] leading-relaxed text-muted">
+            {track.description}
+          </p>
+        </div>
       </div>
-    </Reveal>
+    </Pop>
   );
 }
 
 export default function Tracks() {
   return (
-    <section
-      id="tracks"
-      className="relative scroll-mt-16 overflow-hidden py-24 sm:py-32"
-    >
-      <SectionGlow className="-right-40 top-10 h-[420px] w-[420px]" />
+    <section id="tracks" className="scroll-mt-16 py-[clamp(72px,9vw,160px)]">
+      <Container>
+        <Eyebrow center>모집 포지션</Eyebrow>
+        <Title center lines={["스타트업과 함께할", { text: "11기 팀원을 찾습니다", gradient: true }]} />
 
-      <div className="relative mx-auto max-w-wide px-6 sm:px-8 lg:px-10">
-        <SectionHeading
-          eyebrow="Recruitment"
-          title="모집 포지션"
-          description="스타트업과 함께할 10기 팀원을 아래와 같이 모집합니다."
-        />
-
-        <div className="flex flex-wrap justify-start gap-8">
+        <div className="mt-[clamp(40px,5vw,90px)] grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-[1vw]">
           {TRACKS.map((track, i) => (
-            <TrackCard
-              key={track.key}
-              track={track}
-              delay={i * 0.08}
-              widthClassName="w-full sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.334rem)]"
-            />
+            <TrackCard key={track.key} track={track} delay={(i % 3) * 0.08} />
           ))}
         </div>
-      </div>
+      </Container>
     </section>
   );
 }
