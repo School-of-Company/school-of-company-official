@@ -12,10 +12,10 @@ export const metadata: Metadata = {
     default: BRAND,
     template: `${BRAND} | %s`,
   },
-  description: `${BRAND}에서 10기 인원을 대상으로 5세대 팀원을 모집합니다`,
+  description: `${BRAND}에서 11기 인원을 대상으로 5세대 팀원을 모집합니다`,
   openGraph: {
     title: `${BRAND}`,
-    description: `${BRAND}에서 10기 인원을 대상으로 5세대 팀원을 모집합니다`,
+    description: `${BRAND}에서 11기 인원을 대상으로 5세대 팀원을 모집합니다`,
     siteName: BRAND,
     type: "website",
   },

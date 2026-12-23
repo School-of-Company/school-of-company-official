@@ -50,7 +50,7 @@ const CountdownTile = memo(function CountdownTile({
       initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduceMotion ? 0.15 : 0.5, delay }}
-      className="flex w-20 flex-col items-center gap-2 rounded-card border border-border bg-surface py-4 sm:w-28 sm:py-6 lg:w-32 lg:py-7"
+      className="flex w-20 flex-col items-center gap-2 rounded-[clamp(20px,2vw,32px)] bg-surface py-4 sm:w-28 sm:py-6 lg:w-32 lg:py-7"
     >
       <span className="flex text-3xl sm:text-5xl lg:text-6xl">
         {digits.map((char, i) => (
@@ -72,7 +72,7 @@ export default function Countdown() {
         initial={{ opacity: 0, y: reduceMotion ? 0 : 16, scale: reduceMotion ? 1 : 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: reduceMotion ? 0.15 : 0.5, ease: EASE_OUT }}
-        className="flex flex-col items-center gap-3 rounded-card bg-surface px-10 py-8 sm:px-14 sm:py-9"
+        className="flex flex-col items-center gap-3 rounded-[clamp(20px,2vw,32px)] bg-surface px-10 py-8 sm:px-14 sm:py-9"
       >
         <motion.p
           initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}

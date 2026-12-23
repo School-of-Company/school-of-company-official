@@ -5,8 +5,9 @@ import { Tracks } from "@/widgets/tracks";
 import { Talent } from "@/widgets/talent";
 import { Process } from "@/widgets/process";
 import { StickyApplyBar } from "@/widgets/sticky-apply-bar";
+import { RecruitClosed } from "@/widgets/recruit-closed";
 import { Footer } from "@/widgets/footer";
-import { BRAND } from "@/shared/config";
+import { BRAND, RECRUITING_OPEN } from "@/shared/config";
 
 export const metadata: Metadata = {
   title: "모집 안내",
@@ -14,6 +15,16 @@ export const metadata: Metadata = {
 };
 
 export default function RecruitPage() {
+  if (!RECRUITING_OPEN) {
+    return (
+      <>
+        <Header />
+        <RecruitClosed />
+        <Footer />
+      </>
+    );
+  }
+
   return (
     <>
       <Header />
@@ -24,7 +35,7 @@ export default function RecruitPage() {
         <Process />
         <StickyApplyBar />
       </main>
-      <Footer />
+      <Footer reserveBottom />
     </>
   );
 }

@@ -1,4 +1,7 @@
-import { Reveal, SectionGlow, SectionHeading } from "@/shared/ui";
+"use client";
+
+import { Container } from "@/widgets/home-v2/deck";
+import { CARD_RADIUS, Eyebrow, Pop, Title } from "@/widgets/home-v2/toss";
 import { CommitmentIcon, CommunicationIcon, GrowthIcon } from "./icons";
 
 const TRAITS = [
@@ -21,37 +24,31 @@ const TRAITS = [
 
 export default function Talent() {
   return (
-    <section
-      id="talent"
-      className="relative scroll-mt-16 overflow-hidden py-24 sm:py-32"
-    >
-      <SectionGlow className="-right-32 top-10 h-80 w-80" opacity={0.15} />
+    <section id="talent" className="scroll-mt-16 py-[clamp(72px,9vw,160px)]">
+      <Container>
+        <Eyebrow center>인재상</Eyebrow>
+        <Title center lines={[{ text: "기술보다 태도를", gradient: true }, "먼저 봅니다"]} />
 
-      <div className="relative mx-auto max-w-wide px-6 sm:px-8 lg:px-10">
-        <SectionHeading
-          eyebrow="Culture"
-          title="스타트업의 인재상"
-          description="기술보다 태도를 먼저 봅니다. 이런 사람과 함께하고 싶어요."
-        />
-
-        <div className="grid gap-8 sm:grid-cols-3">
+        <div className="mt-[clamp(40px,5vw,90px)] grid gap-3 sm:grid-cols-3 lg:gap-[1vw]">
           {TRAITS.map((trait, i) => (
-            <Reveal key={trait.title} delay={i * 0.08}>
-              <div className="group relative flex h-full flex-col items-center overflow-hidden rounded-card bg-surface p-8 text-center text-fg transition-[transform,translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-accent/20">
-                <h3 className="relative text-2xl font-extrabold">
-                  {trait.title}
-                </h3>
-                <div className="relative flex flex-1 items-center justify-center py-10 text-accent transition-transform duration-300 group-hover:scale-110">
+            <Pop key={trait.title} delay={i * 0.08} className="h-full">
+              <div
+                className={`group flex h-full flex-col items-center bg-surface p-[clamp(24px,2.4vw,44px)] text-center transition-transform duration-500 ease-out hover:-translate-y-1.5 ${CARD_RADIUS}`}
+              >
+                <div className="flex flex-1 items-center justify-center py-[clamp(24px,3vw,56px)] text-accent transition-transform duration-500 group-hover:scale-110">
                   <trait.Icon />
                 </div>
-                <p className="relative text-base font-semibold leading-relaxed opacity-80">
+                <h3 className="text-[clamp(22px,2vw,36px)] font-bold tracking-[-0.03em]">
+                  {trait.title}
+                </h3>
+                <p className="mt-3 text-[clamp(14px,1.1vw,19px)] leading-relaxed text-muted">
                   {trait.description}
                 </p>
               </div>
-            </Reveal>
+            </Pop>
           ))}
         </div>
-      </div>
+      </Container>
     </section>
   );
 }
