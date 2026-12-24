@@ -7,3 +7,4 @@ export { default as LogoMark } from "./LogoMark";
 export { default as BackButton } from "./BackButton";
 export { default as Select } from "./Select";
 export type { SelectOption } from "./Select";
+export { GithubIcon } from "./GithubIcon";

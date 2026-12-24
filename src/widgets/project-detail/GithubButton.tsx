@@ -1,6 +1,6 @@
 import type { Project } from "@/entities/project";
 import { isHttpUrl } from "@/shared/lib";
-import { GithubIcon } from "./icons";
+import { GithubIcon } from "@/shared/ui";
 
 export default function GithubButton({ project }: { project: Project }) {
   const repos = project.github?.filter((repo) => isHttpUrl(repo.url));
