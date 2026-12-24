@@ -10,18 +10,36 @@ import { EASE_OUT } from "@/shared/lib";
 
 export const CARD_RADIUS = "rounded-[clamp(24px,2.4vw,44px)]";
 
-export function Eyebrow({ children, center }: { children: ReactNode; center?: boolean }) {
+// index를 주면 "01 ── Service"처럼 번호와 짧은 선이 붙어, 섹션이 차례로 이어지는 흐름이 보인다.
+// 선은 라벨이 나타난 뒤 왼쪽부터 그어진다.
+export function Eyebrow({ children, center, index }: { children: ReactNode; center?: boolean; index?: number }) {
   return (
     <motion.p
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial="hidden"
+      whileInView="show"
       viewport={{ once: true, margin: "-8% 0px" }}
-      transition={{ duration: 0.7, ease: EASE_OUT }}
-      className={`text-[clamp(14px,1.15vw,20px)] font-bold tracking-[-0.01em] text-accent ${
-        center ? "text-center" : ""
+      variants={{
+        hidden: { opacity: 0, y: 12 },
+        show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } },
+      }}
+      className={`flex items-center gap-[clamp(10px,0.9vw,14px)] text-[clamp(14px,1.15vw,20px)] font-bold tracking-[-0.01em] text-accent ${
+        center ? "justify-center" : ""
       }`}
     >
-      {children}
+      {index !== undefined && (
+        <>
+          <span className="tabular-nums">{String(index).padStart(2, "0")}</span>
+          <motion.span
+            aria-hidden
+            variants={{
+              hidden: { scaleX: 0 },
+              show: { scaleX: 1, transition: { duration: 0.8, delay: 0.25, ease: EASE_OUT } },
+            }}
+            className="h-px w-[clamp(24px,2.6vw,44px)] origin-left bg-current opacity-50"
+          />
+        </>
+      )}
+      <span>{children}</span>
     </motion.p>
   );
 }
