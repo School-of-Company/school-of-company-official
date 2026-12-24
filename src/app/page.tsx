@@ -7,6 +7,7 @@ import {
   HeroV2,
   Intro,
   Manifesto,
+  Members,
   Partners,
   Stats,
   Strengths,
@@ -33,6 +34,7 @@ export default function HomePage() {
           <Partners />
           <Manifesto />
           <Crew />
+          <Members />
           <Strengths />
           <Contact />
         </div>
