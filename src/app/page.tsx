@@ -9,7 +9,6 @@ import {
   Members,
   Partners,
   Stats,
-  Strengths,
   Workflow,
 } from "@/widgets/home-v2";
 
@@ -33,7 +32,6 @@ export default function HomePage() {
           <Partners />
           <Manifesto />
           <Members />
-          <Strengths />
           <Contact />
         </div>
       </main>
