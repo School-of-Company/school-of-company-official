@@ -6,7 +6,6 @@ import {
   FeaturedProjects,
   HeroV2,
   History,
-  Manifesto,
   Members,
   Partners,
   PhotoSpread,
@@ -32,7 +31,6 @@ export default function HomePage() {
           <FeaturedProjects />
           <History />
           <Partners />
-          <Manifesto />
           <Members />
           <Contact />
         </div>
