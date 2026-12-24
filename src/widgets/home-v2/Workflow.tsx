@@ -30,7 +30,7 @@ export default function Workflow() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.75", "end 0.55"] });
 
   return (
-    <section className="bg-bg pt-[clamp(96px,14vw,260px)] pb-[clamp(96px,12vw,220px)]">
+    <section className="bg-bg pb-[clamp(96px,12vw,220px)]">
       <Container>
         <Title center lines={["의뢰에서 운영까지,", { text: "한 팀이 끝까지", gradient: true }]} />
 
