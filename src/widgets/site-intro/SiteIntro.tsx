@@ -6,7 +6,8 @@ import { useAnimate } from "framer-motion";
 /*
   사이트 인트로
   1) 선 긋기   화면 중앙에 S 윤곽선이 크게 그려진다. 가운데 조각부터.
-  2) 퇴장      배경이 위로 걷히며(커튼) 히어로가 드러나고, 로고도 함께 사라진다.
+  2) 색칠      붉은색이 넓은 그라데이션으로 사선을 따라 서서히 차오른다.
+  3) 퇴장      배경이 위로 걷히며(커튼) 히어로가 드러나고, 로고도 함께 사라진다.
 */
 
 // 중앙 로고 너비.
@@ -26,6 +27,14 @@ const PIECE_ORDER = [1, 0, 1];
 const EASE_DRAW = [0.65, 0, 0.35, 1] as const; // 선 긋기: 천천히 시작해 천천히 멈춤
 const EASE_OUT = [0.22, 1, 0.36, 1] as const; // 등장: 빠르게 들어와 길게 감속
 const EASE_CURTAIN = [0.76, 0, 0.24, 1] as const; // 커튼: 묵직하게 출발해 빠르게 걷힘
+const EASE_FILL = [0.37, 0, 0.63, 1] as const; // 색칠: 처음부터 끝까지 고르게 서서히
+const EASE_SOFT = [0.33, 0, 0.2, 1] as const; // 색 전환: 살며시 출발해 길게 감속
+
+// 사선 색칠. 경계선이 보이지 않도록 로고 전체에 걸친 넓은(90%) 그라데이션이 서서히 지나간다.
+// --wipe가 0%면 전부 투명, 190%면 전부 불투명.
+const WIPE_FROM = "0%";
+const WIPE_TO = "190%";
+const WIPE_MASK = "linear-gradient(115deg, #000 calc(var(--wipe) - 90%), transparent var(--wipe))";
 
 // 사이트 안에서 다른 페이지 갔다가 홈으로 돌아올 때는 다시 재생하지 않도록.
 let played = false;
@@ -63,6 +72,7 @@ export default function SiteIntro() {
 
     const mark = "[data-intro-mark]";
     const strokes = "[data-intro-strokes]";
+    const fill = "[data-intro-fill]";
     const stroke = (i: number) => `[data-intro-stroke="${i}"]`;
 
     const finish = () => {
@@ -97,13 +107,22 @@ export default function SiteIntro() {
           { duration: 0.8, delay: PIECE_ORDER[i] * 0.1, ease: EASE_DRAW },
         ),
       );
-      await wait(900);
+      // 선의 끝부분이 느려지는 구간에 색칠을 겹쳐 시작해, 멈칫하는 느낌 없이 이어지게 한다.
+      await wait(650);
+      if (disposed || exiting) return;
+
+      // 2) 라인이 거의 다 그어지면, 부드러운 경계의 붉은 면이 사선으로 번지듯 칠해진다.
+      //    칠해지는 동안 윤곽선은 면 속으로 스며들듯 사라진다.
+      await Promise.all([
+        animate(fill, { "--wipe": [WIPE_FROM, WIPE_TO] }, { duration: 1.0, ease: EASE_FILL }),
+        animate(strokes, { opacity: 0 }, { duration: 0.6, delay: 0.35, ease: EASE_SOFT }),
+      ]);
       if (disposed || exiting) return;
 
       await wait(200);
       if (disposed || exiting) return;
 
-      // 2) 퇴장.
+      // 3) 퇴장.
       await exit();
     };
 
@@ -132,11 +151,29 @@ export default function SiteIntro() {
       >
         <div data-intro-mark className="relative opacity-0 will-change-transform">
           <div className="relative">
+            {/* 칠해지는 면. 라인이 다 그어진 뒤 부드러운 사선 마스크로 왼쪽부터 번지듯 칠한다. */}
+            <svg
+              data-intro-fill
+              viewBox={VIEWBOX}
+              className="block h-auto w-full"
+              style={
+                {
+                  "--wipe": WIPE_FROM,
+                  maskImage: WIPE_MASK,
+                  WebkitMaskImage: WIPE_MASK,
+                } as React.CSSProperties
+              }
+            >
+              {PIECES.map((d) => (
+                <path key={d} d={d} fill="url(#intro-stroke)" />
+              ))}
+            </svg>
+
             {/* 윤곽선. framer-motion의 pathLength(0→1)로 긋는다. */}
             <svg
               data-intro-strokes
               viewBox={VIEWBOX}
-              className="block h-auto w-full overflow-visible opacity-0"
+              className="absolute inset-0 h-full w-full overflow-visible opacity-0"
             >
               <defs>
                 {/* 로고 심볼과 같은 붉은 그라디언트를 선에 입힌다. */}
