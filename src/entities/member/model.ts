@@ -1,7 +1,7 @@
 // 기수·분야별 팀원 명단. 홈의 팀원 소개 섹션이 이 목록을 그대로 그린다.
 // 새 기수가 들어오면 ROSTER에 [이름, GitHub 아이디]를 추가하면 된다(분야·기수 순서는 아래 MAJORS, GENERATIONS를 따른다).
 
-export type Major = "frontend" | "backend" | "devops" | "design" | "ai" | "security";
+export type Major = "client" | "backend" | "devops" | "design" | "ai" | "security";
 
 export type Member = {
   name: string;
@@ -13,7 +13,7 @@ export type Member = {
 };
 
 export const MAJORS: { key: Major; name: string; description: string }[] = [
-  { key: "frontend", name: "Frontend", description: "사용자가 만나는 화면을 만듭니다" },
+  { key: "client", name: "Client", description: "사용자가 만나는 화면을 만듭니다" },
   { key: "backend", name: "Backend", description: "서비스를 받치는 서버와 데이터를 설계합니다" },
   { key: "devops", name: "DevOps", description: "멈추지 않게 배포하고 운영합니다" },
   { key: "design", name: "Design", description: "경험과 인터페이스를 디자인합니다" },
@@ -26,7 +26,7 @@ type Entry = [name: string, github: string];
 
 const ROSTER: Record<number, Partial<Record<Major, Entry[]>>> = {
   6: {
-    frontend: [
+    client: [
       ["송현우", "googoo81"],
       ["이운린", "likegitman"],
       ["이태랑", "TaerangLee"],
@@ -43,7 +43,7 @@ const ROSTER: Record<number, Partial<Record<Major, Entry[]>>> = {
     design: [["강민수", "GangMinSu"]],
   },
   7: {
-    frontend: [
+    client: [
       ["문혜성", "answad"],
       ["이명훈", "audgns10"],
       ["정태관", "Ethen1264"],
@@ -54,7 +54,7 @@ const ROSTER: Record<number, Partial<Record<Major, Entry[]>>> = {
     devops: [["YunLee", "YunLee9881"]],
   },
   8: {
-    frontend: [
+    client: [
       ["배경진", "bae080311"],
       ["송재욱", "zaewc"],
     ],
@@ -69,7 +69,7 @@ const ROSTER: Record<number, Partial<Record<Major, Entry[]>>> = {
     ai: [["배용빈", "byb-8"]],
   },
   9: {
-    frontend: [
+    client: [
       ["문강현", "g-hyxn"],
       ["한국", "koreahghg"],
     ],
@@ -80,7 +80,7 @@ const ROSTER: Record<number, Partial<Record<Major, Entry[]>>> = {
     devops: [["박채은", "chaeeun-09"]],
   },
   10: {
-    frontend: [["김민욱", "wook10"]],
+    client: [["김민욱", "wook10"]],
     backend: [
       ["강민우", "minwoo-3"],
       ["김성찬", "kimseongchan0914"],
