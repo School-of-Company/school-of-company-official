@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { EASE_OUT } from "@/shared/lib";
+import { motion } from "framer-motion";
+import type { Variants } from "framer-motion";
+import { EASE_OUT, useReducedMotionSafe } from "@/shared/lib";
 import { Container } from "./deck";
 
 const LINES = [
@@ -11,54 +11,81 @@ const LINES = [
   { before: "성장을 갈망하는 사람들이 모여 ", key: "변화", after: "를 만들어냅니다." },
 ];
 
-// 스크롤은 "몇 번째 문장인지"만 정하고, 전환 자체는 시간 기반으로 재생한다.
-// 스크롤 값에 opacity를 직접 묶으면 휠 한 칸마다 뚝뚝 끊겨 보인다.
-const variants = {
-  enter: (dir: number) => ({ opacity: 0, y: dir * 48 }),
-  center: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } },
-  exit: (dir: number) => ({ opacity: 0, y: dir * -48, transition: { duration: 0.3, ease: "easeIn" as const } }),
+// 줄마다 이만큼 늦게 시작해 위에서부터 차례로 펼쳐진다(초).
+const ROW_STAGGER = 0.18;
+
+// 한 줄의 연출 순서: 구분선이 왼쪽부터 그어지고 → 문장이 떠오르고 → 핵심 단어 밑에 밑줄이 그어진다.
+// custom으로 줄 번호를 받아 시작 시점을 늦춘다.
+const rule: Variants = {
+  hidden: { scaleX: 0 },
+  show: (i: number) => ({ scaleX: 1, transition: { duration: 0.9, delay: i * ROW_STAGGER, ease: EASE_OUT } }),
+};
+const text: Variants = {
+  hidden: { opacity: 0, y: 24 },
+  show: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.7, delay: i * ROW_STAGGER + 0.25, ease: EASE_OUT },
+  }),
+};
+const underline: Variants = {
+  hidden: { scaleX: 0 },
+  show: (i: number) => ({ scaleX: 1, transition: { duration: 0.6, delay: i * ROW_STAGGER + 0.85, ease: EASE_OUT } }),
 };
 
+function Rule({ i }: { i: number }) {
+  return (
+    <motion.span
+      aria-hidden
+      custom={i}
+      variants={rule}
+      className="absolute inset-x-0 top-0 h-px origin-left bg-border"
+    />
+  );
+}
+
+// 세 문장을 한 화면에 함께 보여준다. 스크롤로 한 문장씩 넘기면 세 번을 내려야 해서 읽기 번거롭다.
 export default function Manifesto() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const [state, setState] = useState({ index: 0, dir: 1 });
-
-  useMotionValueEvent(scrollYProgress, "change", (p) => {
-    const next = Math.min(LINES.length - 1, Math.max(0, Math.floor(p * LINES.length)));
-    setState((prev) => (prev.index === next ? prev : { index: next, dir: next > prev.index ? 1 : -1 }));
-  });
-
-  const line = LINES[state.index];
+  const reduced = useReducedMotionSafe();
 
   return (
-    <section ref={ref} className="relative h-[320vh] bg-bg">
-      <div className="sticky top-0 flex h-dvh items-center">
-        <Container className="w-full">
-          <div className="relative mx-auto h-[clamp(260px,34vw,560px)] max-w-[1280px]">
-            <AnimatePresence mode="wait" custom={state.dir} initial={false}>
-              <motion.div
-                key={line.key}
-                custom={state.dir}
-                variants={variants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                className="absolute inset-0 flex flex-col justify-center"
-              >
-                <p className="text-[clamp(14px,1.15vw,20px)] font-bold text-accent">
-                  {String(state.index + 1).padStart(2, "0")}
-                </p>
-                <p className="mt-5 text-balance text-[clamp(32px,5.2vw,98px)] font-bold leading-[1.22] tracking-[-0.04em]">
+    <section className="bg-bg py-[clamp(96px,12vw,220px)]">
+      <Container>
+        <motion.ol
+          initial={reduced ? false : "hidden"}
+          whileInView="show"
+          viewport={{ once: true, margin: "-15% 0px" }}
+          className="relative mx-auto max-w-[1280px]"
+        >
+          {LINES.map((line, i) => (
+            <li key={line.key} className="relative py-[clamp(24px,2.8vw,48px)]">
+              <Rule i={i} />
+              <motion.div custom={i} variants={text} className="flex items-baseline gap-[clamp(16px,2.4vw,44px)]">
+                <span className="shrink-0 text-[clamp(13px,1vw,18px)] font-bold tabular-nums text-accent">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <p className="text-balance text-[clamp(24px,3.4vw,60px)] font-bold leading-[1.25] tracking-[-0.04em]">
                   {line.before}
-                  <span className="text-accent">{line.key}</span>
+                  <span className="relative whitespace-nowrap text-accent">
+                    {line.key}
+                    <motion.span
+                      aria-hidden
+                      custom={i}
+                      variants={underline}
+                      className="absolute inset-x-0 -bottom-[0.04em] h-[0.07em] origin-left rounded-full bg-accent"
+                    />
+                  </span>
                   {line.after}
                 </p>
               </motion.div>
-            </AnimatePresence>
-          </div>
-        </Container>
-      </div>
+            </li>
+          ))}
+          {/* 맨 아래 마감선. 마지막 줄 다음 차례에 그어진다. */}
+          <li aria-hidden className="relative">
+            <Rule i={LINES.length} />
+          </li>
+        </motion.ol>
+      </Container>
     </section>
   );
 }

@@ -6,9 +6,7 @@ import {
   FeaturedProjects,
   HeroV2,
   History,
-  Manifesto,
   Members,
-  Partners,
   PhotoSpread,
   Stats,
 } from "@/widgets/home-v2";
@@ -31,8 +29,6 @@ export default function HomePage() {
           <Stats />
           <FeaturedProjects />
           <History />
-          <Partners />
-          <Manifesto />
           <Members />
           <Contact />
         </div>
