@@ -1,5 +1,6 @@
 import { Header } from "@/widgets/header";
 import { Footer } from "@/widgets/footer";
+import { SiteIntro } from "@/widgets/site-intro";
 import {
   Contact,
   Crew,
@@ -16,6 +17,7 @@ import {
 export default function HomePage() {
   return (
     <>
+      <SiteIntro />
       <Header />
       <main className="flex-1 overflow-x-clip">
         {/* 히어로는 sticky로 고정되고, 아래 섹션들이 위로 덮으며 올라온다. */}
