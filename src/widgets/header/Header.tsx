@@ -63,6 +63,7 @@ export default function Header() {
           onClick={scrollToTop}
           className="flex items-center"
           aria-label="홈으로 이동"
+          data-intro-target
         >
           <Logo className="h-5 w-auto text-fg sm:h-6" />
         </Link>

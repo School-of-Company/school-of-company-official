@@ -10,7 +10,7 @@ import { useAnimate } from "framer-motion";
   3) 펼치기    S가 작아지며 왼쪽으로 비켜나고, 그 옆에 "start"가 나타난다(헤더 로고와 같은 배치).
      "up"      "start"만 잠깐 보인 뒤, 길게 늘어난 붉은 글자가 페이지 맨 아래에서 올라와 원래 길이로 줄고
                글자색(다크: 흰색, 라이트: 검정)으로 바뀐다.
-  4) 퇴장      배경이 위로 걷히며(커튼) 히어로가 드러나고, 로고도 함께 사라진다.
+  4) 퇴장      배경이 위로 걷히며(커튼) 히어로가 드러나고, 로고는 헤더 왼쪽 위 로고 자리로 올라가 앉는다.
 */
 
 // 가로형 로고 전체의 너비와 좌표계. Logo.tsx의 좌표를 그대로 쓰고 위아래 여백만 잘라냈다.
@@ -85,6 +85,12 @@ export default function SiteIntro() {
     const unlockScroll = () => {
       html.style.overflow = prevOverflow;
     };
+    // 인트로 로고가 날아와 앉을 헤더 로고. 도착할 때까지 숨겨 두 개로 보이지 않게 한다.
+    const headerLogo = document.querySelector<SVGSVGElement>("[data-intro-target] svg");
+    if (headerLogo) headerLogo.style.visibility = "hidden";
+    const showHeaderLogo = () => {
+      if (headerLogo) headerLogo.style.visibility = "";
+    };
     window.scrollTo(0, 0);
     // StrictMode(dev)에서는 effect가 두 번 돈다. 첫 실행은 cleanup에서 취소되고
     // 두 번째 실행이 처음부터 다시 재생하므로, played는 끝까지 재생된 뒤에만 켠다.
@@ -101,16 +107,40 @@ export default function SiteIntro() {
 
     const finish = () => {
       played = true;
+      showHeaderLogo();
       setDone(true);
     };
 
-    // 배경은 커튼처럼 위로 걷히고, 로고도 함께 사라진다.
+    // 배경은 커튼처럼 위로 걷히고, 로고는 작아지며 헤더 왼쪽 위 로고 자리로 올라가 앉는다.
     const exit = async () => {
       if (exiting) return;
       exiting = true;
+      // 스크롤바가 돌아온 상태의 레이아웃에서 도착 지점을 재기 위해 먼저 푼다.
       unlockScroll();
+
+      const lockup = scope.current?.querySelector(mark)?.parentElement?.getBoundingClientRect();
+      const target = headerLogo?.getBoundingClientRect();
+      let fly: { x: number; y: number; scale: number } | null = null;
+      if (lockup && target?.width) {
+        // 헤더 로고(viewBox 786x169) 안에서 인트로 로고 영역(0 19 780 151)의 중심을 찾는다.
+        const unit = target.width / 786;
+        fly = {
+          x: target.left + 390 * unit - (lockup.left + lockup.width / 2),
+          y: target.top + 94.5 * unit - (lockup.top + lockup.height / 2),
+          scale: (780 * unit) / lockup.width,
+        };
+      }
+
       await Promise.all([
-        animate(mark, { y: -36, opacity: 0 }, { duration: 0.45, ease: EASE_CURTAIN }),
+        fly
+          ? animate(
+              mark,
+              { ...fly, opacity: 1, filter: "blur(0px)" },
+              { duration: 0.9, ease: EASE_CURTAIN },
+            )
+          : animate(mark, { y: -36, opacity: 0 }, { duration: 0.45, ease: EASE_CURTAIN }),
+        // 헤더 로고의 글자 두께에 맞춰 덧그린 외곽선을 없앤다.
+        animate(`${start} path, ${up} path`, { strokeWidth: 0 }, { duration: 0.9, ease: EASE_CURTAIN }),
         animate("[data-intro-bg]", { y: "-100%" }, { duration: 0.8, delay: 0.1, ease: EASE_CURTAIN }),
       ]);
       if (!disposed) finish();
@@ -189,6 +219,7 @@ export default function SiteIntro() {
     return () => {
       disposed = true;
       unlockScroll();
+      showHeaderLogo();
     };
   }, [animate, scope]);
 
