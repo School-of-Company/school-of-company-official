@@ -8,3 +8,4 @@ export { default as Crew } from "./Crew";
 export { default as Strengths } from "./Strengths";
 export { default as Contact } from "./Contact";
 export { default as Manifesto } from "./Manifesto";
+export { default as Members } from "./Members";

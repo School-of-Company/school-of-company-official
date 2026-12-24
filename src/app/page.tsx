@@ -3,15 +3,14 @@ import { Footer } from "@/widgets/footer";
 import { SiteIntro } from "@/widgets/site-intro";
 import {
   Contact,
-  Crew,
   FeaturedProjects,
   HeroV2,
   History,
   Manifesto,
+  Members,
   Partners,
   PhotoSpread,
   Stats,
-  Strengths,
 } from "@/widgets/home-v2";
 
 export default function HomePage() {
@@ -34,8 +33,7 @@ export default function HomePage() {
           <History />
           <Partners />
           <Manifesto />
-          <Crew />
-          <Strengths />
+          <Members />
           <Contact />
         </div>
       </main>
