@@ -125,9 +125,9 @@ export default function Members() {
   const onStageLeave = () => stageRef.current?.style.setProperty("--spot-o", "0");
 
   return (
-    <section className="overflow-hidden bg-bg pb-[clamp(96px,12vw,220px)]">
+    <section className="overflow-hidden bg-bg py-[clamp(96px,11vw,200px)]">
       <Container>
-        <Eyebrow center>팀원</Eyebrow>
+        <Eyebrow center index={4}>Member</Eyebrow>
         <Title center lines={["각자의 분야에서", { text: "함께 완성하는 사람들", gradient: true }]} />
 
         <p className="mt-[clamp(32px,4vw,64px)] flex items-baseline justify-center gap-1.5 font-bold tracking-[-0.04em]">

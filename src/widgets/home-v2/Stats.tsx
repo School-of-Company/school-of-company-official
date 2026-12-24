@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Container, CountUp } from "./deck";
-import { Pop, Title } from "./toss";
+import { BandGlow, Container, CountUp, SOFT_BAND } from "./deck";
+import { Eyebrow, Pop, Title } from "./toss";
 
 // 지금 운영 중인 서비스들. 원본 이미지마다 여백이 달라서 아이콘 칸에 맞게 각각 잘라 쓴다.
 const SERVICES = [
@@ -16,10 +16,12 @@ const SERVICES = [
 
 export default function Stats() {
   return (
-    <section className="bg-bg pb-[clamp(104px,11vw,200px)]">
+    <section className={`relative isolate ${SOFT_BAND} py-[clamp(96px,11vw,200px)]`}>
+      <BandGlow />
       <Container>
         <div className="mx-auto grid max-w-[1180px] gap-x-16 gap-y-14 lg:grid-cols-2">
           <div>
+            <Eyebrow index={1}>Service</Eyebrow>
             <Title lines={["실제 사람들이 쓰는", "서비스를 만듭니다"]} />
             <ul className="mt-[clamp(28px,3vw,44px)] grid max-w-[484px] grid-cols-5 gap-2.5 lg:gap-4">
               {SERVICES.map((s, i) => (

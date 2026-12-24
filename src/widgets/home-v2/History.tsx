@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
 import { GithubIcon } from "@/shared/ui";
-import { Container } from "./deck";
-import { Pop, Title } from "./toss";
+import { BandGlow, Container, SOFT_BAND } from "./deck";
+import { Eyebrow, Pop, Title } from "./toss";
 
 type Period = {
   label: string;
@@ -155,8 +155,10 @@ export default function History() {
   const [active, setActive] = useState(0);
 
   return (
-    <section id="history" className="scroll-mt-16 bg-bg py-[clamp(96px,12vw,220px)]">
+    <section id="history" className={`relative isolate scroll-mt-16 ${SOFT_BAND} py-[clamp(96px,11vw,200px)]`}>
+      <BandGlow />
       <Container>
+        <Eyebrow center index={3}>History</Eyebrow>
         <Title center lines={["*스타트업*은", "배운 것을 *서비스*로", "만들어 왔습니다"]} />
         <div className="mx-auto mt-[clamp(64px,8vw,140px)] max-w-[1180px] lg:grid lg:grid-cols-[1fr_1.6fr]">
           {/* 기간은 제자리에 고정하고, 오른쪽 구간이 바뀌면 같은 자리에서 글자만 교체한다 */}

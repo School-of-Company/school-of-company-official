@@ -7,7 +7,7 @@ import { useInView, useMotionValueEvent, useScroll } from "framer-motion";
 import { getProjectBySlug } from "@/entities/project";
 import { useReducedMotionSafe } from "@/shared/lib";
 import { Container } from "./deck";
-import { Title } from "./toss";
+import { Eyebrow, Title } from "./toss";
 
 const FEATURED = [
   { slug: "expo", name: "EXPO", desc: "교원 연수 및 박람회 사전 신청, 등록 서비스" },
@@ -26,6 +26,7 @@ const TITLE = ["교육, 지역, 행사에서", "직접 운영한 서비스"];
 function MobileList() {
   return (
     <div className="lg:hidden">
+      <Eyebrow index={2}>Work</Eyebrow>
       <Title lines={TITLE} />
       <ul className="mt-12 space-y-14">
         {FEATURED.map((f) => (
@@ -146,7 +147,8 @@ function PinnedStage() {
   return (
     <div ref={ref} className="relative hidden h-[350vh] lg:block">
       <div className="sticky top-0 flex h-dvh flex-col justify-center pt-16">
-        <Title lines={TITLE} className="!mt-0" />
+        <Eyebrow index={2}>Work</Eyebrow>
+        <Title lines={TITLE} />
 
         <div className="mt-[clamp(28px,6vh,72px)] grid grid-cols-[1fr_1.35fr] items-stretch gap-x-16">
           <ul className="flex flex-col justify-between">
@@ -215,7 +217,7 @@ function PinnedStage() {
 
 export default function FeaturedProjects() {
   return (
-    <section id="projects" className="scroll-mt-16 bg-bg pb-[clamp(104px,11vw,200px)] lg:scroll-mt-0 lg:pb-[clamp(56px,6vw,110px)]">
+    <section id="projects" className="scroll-mt-16 bg-bg py-[clamp(96px,11vw,200px)] lg:scroll-mt-0 lg:pt-0 lg:pb-[clamp(56px,6vw,110px)]">
       <Container>
         <div className="mx-auto max-w-[1180px]">
           <MobileList />

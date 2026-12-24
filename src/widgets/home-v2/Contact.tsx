@@ -37,9 +37,11 @@ export default function Contact() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.7, ease: EASE_OUT }}
-              className="text-[clamp(14px,1.15vw,20px)] font-bold text-white/80"
+              className="flex items-center justify-center gap-[clamp(10px,0.9vw,14px)] text-[clamp(14px,1.15vw,20px)] font-bold text-white/80"
             >
-              연락처
+              <span className="tabular-nums">05</span>
+              <span aria-hidden className="h-px w-[clamp(24px,2.6vw,44px)] bg-current opacity-50" />
+              <span>Contact</span>
             </motion.p>
 
             <Title center lines={["함께 만들 다음", "프로젝트를 기다립니다"]} />
