@@ -10,7 +10,6 @@ import {
   Partners,
   Stats,
   Strengths,
-  TeamIntro,
   Workflow,
 } from "@/widgets/home-v2";
 
@@ -30,7 +29,6 @@ export default function HomePage() {
           <Intro />
           <Workflow />
           <Stats />
-          <TeamIntro />
           <FeaturedProjects />
           <Partners />
           <Manifesto />
