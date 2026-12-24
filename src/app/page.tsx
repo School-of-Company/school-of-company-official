@@ -2,7 +2,6 @@ import { Header } from "@/widgets/header";
 import { Footer } from "@/widgets/footer";
 import {
   Contact,
-  Crew,
   FeaturedProjects,
   HeroV2,
   Intro,
@@ -33,7 +32,6 @@ export default function HomePage() {
           <FeaturedProjects />
           <Partners />
           <Manifesto />
-          <Crew />
           <Members />
           <Strengths />
           <Contact />
