@@ -37,7 +37,15 @@ function TitleWord({ word, index, gradient }: { word: string; index: number; gra
         viewport={{ once: true, margin: "-8% 0px" }}
         transition={{ duration: 0.9, delay: index * 0.06, ease: EASE_OUT }}
       >
-        {word}
+        {word.split("*").map((part, i) =>
+          i % 2 ? (
+            <span key={i} className="text-gradient">
+              {part}
+            </span>
+          ) : (
+            part
+          ),
+        )}
       </motion.span>
     </span>
   );
@@ -45,6 +53,7 @@ function TitleWord({ word, index, gradient }: { word: string; index: number; gra
 
 export type TitleLine = string | { text: string; gradient?: boolean };
 
+// *별표*로 감싼 부분은 그라데이션으로 칠한다. 한 단어 안에서만 쓴다(예: "*서비스*로").
 // 헤드라인: 단어가 하나씩 블러가 풀리며 올라온다.
 export function Title({
   lines,

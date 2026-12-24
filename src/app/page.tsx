@@ -1,20 +1,22 @@
 import { Header } from "@/widgets/header";
 import { Footer } from "@/widgets/footer";
+import { SiteIntro } from "@/widgets/site-intro";
 import {
   Contact,
   FeaturedProjects,
   HeroV2,
-  Intro,
+  History,
   Manifesto,
   Members,
   Partners,
+  PhotoSpread,
   Stats,
-  Workflow,
 } from "@/widgets/home-v2";
 
 export default function HomePage() {
   return (
     <>
+      <SiteIntro />
       <Header />
       <main className="flex-1 overflow-x-clip">
         {/* 히어로는 sticky로 고정되고, 아래 섹션들이 위로 덮으며 올라온다. */}
@@ -25,10 +27,10 @@ export default function HomePage() {
             aria-hidden
             className="pointer-events-none absolute inset-x-0 bottom-full h-[clamp(96px,14vw,240px)] bg-linear-to-t from-bg to-transparent"
           />
-          <Intro />
-          <Workflow />
+          <PhotoSpread />
           <Stats />
           <FeaturedProjects />
+          <History />
           <Partners />
           <Manifesto />
           <Members />
