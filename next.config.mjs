@@ -68,6 +68,15 @@ const nextConfig = {
       },
     ];
   },
+  // 홈 팀원 소개의 GitHub 프로필 사진(https://github.com/<아이디>.png?size=96).
+  //
+  // 위 CSP의 `img-src 'self'` 때문에 브라우저가 GitHub 이미지를 직접 불러오면 차단된다.
+  // next/image로 불러오면 Next 서버가 대신 받아 같은 오리진(/_next/image)으로 내려주므로 CSP를 풀지 않아도 된다.
+  // github.com/<아이디>.png는 avatars.githubusercontent.com으로 리다이렉트되는데, Next는 리다이렉트를
+  // 3번까지 따라가고 그 목적지는 remotePatterns에 없어도 된다.
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "github.com", pathname: "/*.png", search: "?size=96" }],
+  },
   experimental: {
     optimizePackageImports: ["framer-motion"],
   },
