@@ -5,12 +5,12 @@ import {
   Crew,
   FeaturedProjects,
   HeroV2,
-  Intro,
+  History,
   Manifesto,
   Partners,
+  PhotoSpread,
   Stats,
   Strengths,
-  Workflow,
 } from "@/widgets/home-v2";
 
 export default function HomePage() {
@@ -26,10 +26,10 @@ export default function HomePage() {
             aria-hidden
             className="pointer-events-none absolute inset-x-0 bottom-full h-[clamp(96px,14vw,240px)] bg-linear-to-t from-bg to-transparent"
           />
-          <Intro />
-          <Workflow />
+          <PhotoSpread />
           <Stats />
           <FeaturedProjects />
+          <History />
           <Partners />
           <Manifesto />
           <Crew />
