@@ -1,70 +1,48 @@
 "use client";
 
 import { Container, CountUp } from "./deck";
-import { CARD_RADIUS, Eyebrow, Pop, Title } from "./toss";
-
-const STATS = [
-  {
-    label: "서비스 운영 사용자",
-    desc: "빛고을, EXPO, 광탈페, 시민화폐를 실제로 쓴 사람들",
-    number: <CountUp to={50000} />,
-    suffix: "+",
-    highlight: true,
-  },
-  {
-    label: "외주 프로젝트 비용 절감",
-    desc: "기관이 외부에 맡겼다면 들었을 비용 (원)",
-    number: <CountUp to={1000} />,
-    suffix: "만+",
-  },
-  {
-    label: "실제 운영 중인 프로젝트",
-    desc: "교육청, 지자체, 학생의회와 함께",
-    number: <CountUp to={5} pad={2} />,
-    suffix: "",
-  },
-];
+import { Title } from "./toss";
 
 export default function Stats() {
   return (
-    <section className="bg-bg pb-[clamp(96px,12vw,220px)]">
+    <section className="bg-bg pb-[clamp(104px,11vw,200px)]">
       <Container>
-        <Eyebrow center>성과</Eyebrow>
-        <Title center lines={["실제 사람들이 쓰는", "서비스를 만듭니다"]} />
+        <div className="mx-auto grid max-w-[1180px] gap-x-16 gap-y-14 lg:grid-cols-2">
+          <Title lines={["실제 사람들이 쓰는", "서비스를 만듭니다"]} />
 
-        <div className="mt-[clamp(48px,6vw,110px)] grid gap-4 lg:grid-cols-3 lg:gap-[1.4vw]">
-          {STATS.map((s, i) => (
-            <Pop key={s.label} delay={i * 0.1}>
-              <div
-                className={`flex h-full min-h-[clamp(280px,26vw,460px)] flex-col justify-between p-[clamp(24px,2.6vw,48px)] transition-transform duration-500 ease-out hover:-translate-y-1.5 ${CARD_RADIUS} ${
-                  s.highlight
-                    ? "bg-linear-to-br from-[#ff3b5c] to-[#be123c] text-white"
-                    : "bg-surface"
-                }`}
-              >
-                <p
-                  className={`text-[clamp(16px,1.35vw,24px)] font-bold tracking-[-0.02em] ${
-                    s.highlight ? "text-white/90" : ""
-                  }`}
-                >
-                  {s.label}
-                </p>
-                <div>
-                  <p className="whitespace-nowrap text-[clamp(44px,5.2vw,100px)] font-bold leading-none tracking-[-0.05em]">
-                    {s.number}
-                    {s.suffix}
-                  </p>
-                  <p
-                    className={`mt-4 text-[clamp(14px,1.1vw,19px)] font-medium leading-[1.55] ${
-                      s.highlight ? "text-white/80" : "text-muted"
-                    }`}
-                  >
-                    {s.desc}
-                  </p>
-                </div>
-              </div>
-            </Pop>
-          ))}
+          {/* 가장 중요한 숫자 하나만 크게 두고 나머지는 아래에 받친다 */}
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-[clamp(40px,4vw,64px)] lg:pt-6">
+            <div className="col-span-2 flex flex-col-reverse">
+              <dt className="mt-4 text-[17px] font-medium leading-relaxed text-muted">
+                <strong className="font-bold text-fg">서비스를 쓴 사람</strong>
+                <br />
+                빛고을, EXPO, 광탈페, 시민화폐를 모두 더한 수입니다
+              </dt>
+              <dd className="text-[clamp(56px,6vw,88px)] font-bold leading-none tracking-[-0.05em]">
+                <CountUp to={50000} />+
+              </dd>
+            </div>
+            <div className="flex flex-col-reverse justify-end">
+              <dt className="mt-3 text-[15px] font-medium leading-relaxed text-muted">
+                기관이 외부에 맡겼다면
+                <br />
+                들었을 비용
+              </dt>
+              <dd className="whitespace-nowrap text-[clamp(24px,2.4vw,34px)] font-bold leading-none tracking-[-0.04em]">
+                <CountUp to={1000} />만 원+
+              </dd>
+            </div>
+            <div className="flex flex-col-reverse justify-end">
+              <dt className="mt-3 text-[15px] font-medium leading-relaxed text-muted">
+                지금도 운영 중인
+                <br />
+                프로젝트
+              </dt>
+              <dd className="text-[clamp(24px,2.4vw,34px)] font-bold leading-none tracking-[-0.04em]">
+                <CountUp to={5} />개
+              </dd>
+            </div>
+          </dl>
         </div>
       </Container>
     </section>
