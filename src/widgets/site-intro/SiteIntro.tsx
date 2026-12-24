@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAnimate } from "framer-motion";
 
 /*
@@ -11,6 +11,7 @@ import { useAnimate } from "framer-motion";
      "up"      "start"만 잠깐 보인 뒤, 길게 늘어난 붉은 글자가 페이지 맨 아래에서 올라와 원래 길이로 줄고
                글자색(다크: 흰색, 라이트: 검정)으로 바뀐다.
   4) 퇴장      배경이 위로 걷히며(커튼) 히어로가 드러나고, 로고는 헤더 왼쪽 위 로고 자리로 올라가 앉는다.
+  화면 아무 곳이나 클릭하거나 키를 누르면 바로 4)로 넘어간다.
 */
 
 // 가로형 로고 전체의 너비와 좌표계. Logo.tsx의 좌표를 그대로 쓰고 위아래 여백만 잘라냈다.
@@ -70,6 +71,8 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export default function SiteIntro() {
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const [done, setDone] = useState(false);
+  // 클릭/키 입력으로 남은 연출을 건너뛰고 바로 퇴장시키는 함수.
+  const skipRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (shouldSkip()) {
@@ -97,6 +100,13 @@ export default function SiteIntro() {
     let disposed = false;
     let exiting = false;
 
+    // 건너뛸 때 멈출 수 있도록, 앞 연출에서 실행 중인 애니메이션을 모아 둔다.
+    const running = new Set<{ stop: () => void }>();
+    const track = <T extends { stop: () => void }>(controls: T) => {
+      running.add(controls);
+      return controls;
+    };
+
     const mark = "[data-intro-mark]";
     const strokes = "[data-intro-strokes]";
     const symbol = "[data-intro-symbol]";
@@ -105,16 +115,20 @@ export default function SiteIntro() {
     const fill = "[data-intro-fill]";
     const stroke = (i: number) => `[data-intro-stroke="${i}"]`;
 
+    const onKey = () => skipRef.current?.();
+
     const finish = () => {
       played = true;
+      window.removeEventListener("keydown", onKey);
       showHeaderLogo();
       setDone(true);
     };
 
     // 배경은 커튼처럼 위로 걷히고, 로고는 작아지며 헤더 왼쪽 위 로고 자리로 올라가 앉는다.
-    const exit = async () => {
+    const exit = async (fast: boolean) => {
       if (exiting) return;
       exiting = true;
+      const k = fast ? 0.8 : 1;
       // 스크롤바가 돌아온 상태의 레이아웃에서 도착 지점을 재기 위해 먼저 푼다.
       unlockScroll();
 
@@ -131,34 +145,51 @@ export default function SiteIntro() {
         };
       }
 
+      if (fast) {
+        // 도중에 건너뛰면 아직 안 나온 부분을 완성된 로고 상태로 빠르게 맞춘다.
+        const settle = { duration: 0.3, ease: EASE_OUT };
+        const startEl = scope.current?.querySelector(start);
+        scope.current?.querySelector(`${up} path`)?.setAttribute("d", upPath(0));
+        animate(fill, { "--wipe": WIPE_TO }, settle);
+        animate(strokes, { opacity: 0 }, settle);
+        animate(symbol, { x: "0%", scale: 1 }, settle);
+        animate(start, { opacity: 1, x: 0, filter: "blur(0px)" }, settle);
+        animate(up, { y: "0vh" }, settle);
+        if (startEl) animate(up, { color: getComputedStyle(startEl).color }, settle);
+      }
+
       await Promise.all([
         fly
           ? animate(
               mark,
               { ...fly, opacity: 1, filter: "blur(0px)" },
-              { duration: 0.9, ease: EASE_CURTAIN },
+              { duration: 0.9 * k, ease: EASE_CURTAIN },
             )
-          : animate(mark, { y: -36, opacity: 0 }, { duration: 0.45, ease: EASE_CURTAIN }),
+          : animate(mark, { y: -36, opacity: 0 }, { duration: 0.45 * k, ease: EASE_CURTAIN }),
         // 헤더 로고의 글자 두께에 맞춰 덧그린 외곽선을 없앤다.
-        animate(`${start} path, ${up} path`, { strokeWidth: 0 }, { duration: 0.9, ease: EASE_CURTAIN }),
-        animate("[data-intro-bg]", { y: "-100%" }, { duration: 0.8, delay: 0.1, ease: EASE_CURTAIN }),
+        animate(`${start} path, ${up} path`, { strokeWidth: 0 }, { duration: 0.9 * k, ease: EASE_CURTAIN }),
+        animate("[data-intro-bg]", { y: "-100%" }, { duration: 0.8 * k, delay: 0.1 * k, ease: EASE_CURTAIN }),
       ]);
       if (!disposed) finish();
     };
 
     const run = async () => {
       // 1) 선 긋기. 로고 전체가 흐릿하게 아주 살짝(3%) 다가오고, 선은 옅게 시작해 또렷해진다.
-      animate(
-        mark,
-        { opacity: [0, 1], scale: [0.97, 1], filter: ["blur(4px)", "blur(0px)"] },
-        { duration: 1.2, ease: EASE_OUT },
-      );
-      animate(strokes, { opacity: [0, 1] }, { duration: 0.6, ease: EASE_OUT });
-      PIECES.forEach((_, i) =>
+      track(
         animate(
-          stroke(i),
-          { pathLength: [0, 1] },
-          { duration: 0.8, delay: PIECE_ORDER[i] * 0.1, ease: EASE_DRAW },
+          mark,
+          { opacity: [0, 1], scale: [0.97, 1], filter: ["blur(4px)", "blur(0px)"] },
+          { duration: 1.2, ease: EASE_OUT },
+        ),
+      );
+      track(animate(strokes, { opacity: [0, 1] }, { duration: 0.6, ease: EASE_OUT }));
+      PIECES.forEach((_, i) =>
+        track(
+          animate(
+            stroke(i),
+            { pathLength: [0, 1] },
+            { duration: 0.8, delay: PIECE_ORDER[i] * 0.1, ease: EASE_DRAW },
+          ),
         ),
       );
       // 선의 끝부분이 느려지는 구간에 색칠을 겹쳐 시작해, 멈칫하는 느낌 없이 이어지게 한다.
@@ -168,8 +199,8 @@ export default function SiteIntro() {
       // 2) 라인이 거의 다 그어지면, 부드러운 경계의 붉은 면이 사선으로 번지듯 칠해진다.
       //    칠해지는 동안 윤곽선은 면 속으로 스며들듯 사라진다.
       await Promise.all([
-        animate(fill, { "--wipe": [WIPE_FROM, WIPE_TO] }, { duration: 1.0, ease: EASE_FILL }),
-        animate(strokes, { opacity: 0 }, { duration: 0.6, delay: 0.35, ease: EASE_SOFT }),
+        track(animate(fill, { "--wipe": [WIPE_FROM, WIPE_TO] }, { duration: 1.0, ease: EASE_FILL })),
+        track(animate(strokes, { opacity: 0 }, { duration: 0.6, delay: 0.35, ease: EASE_SOFT })),
       ]);
       if (disposed || exiting) return;
 
@@ -183,27 +214,33 @@ export default function SiteIntro() {
       const fullStretch = window.innerHeight / 2 / unit;
       upPathEl.setAttribute("d", upPath(fullStretch));
       await Promise.all([
-        animate(
-          symbol,
-          { x: [MARK_CENTER_X, "0%"], scale: [MARK_CENTER_SCALE, 1] },
-          { duration: 0.65, ease: EASE_DRAW },
+        track(
+          animate(
+            symbol,
+            { x: [MARK_CENTER_X, "0%"], scale: [MARK_CENTER_SCALE, 1] },
+            { duration: 0.65, ease: EASE_DRAW },
+          ),
         ),
-        animate(
-          start,
-          { opacity: [0, 1], x: [-20, 0], filter: ["blur(6px)", "blur(0px)"] },
-          { duration: 0.5, delay: 0.42, ease: EASE_OUT },
+        track(
+          animate(
+            start,
+            { opacity: [0, 1], x: [-20, 0], filter: ["blur(6px)", "blur(0px)"] },
+            { duration: 0.5, delay: 0.42, ease: EASE_OUT },
+          ),
         ),
         // "start"만 잠깐 보인 뒤, 세로획이 길게 늘어난 "up"이 페이지 맨 아래에서 올라온다.
-        animate(up, { y: [UP_FROM, "0vh"] }, { duration: 0.65, delay: 0.8, ease: EASE_OUT }),
+        track(animate(up, { y: [UP_FROM, "0vh"] }, { duration: 0.65, delay: 0.8, ease: EASE_OUT })),
         // 글자 머리가 자리를 잡아갈 즈음 늘어난 끝도 이어서 쭉 올라와 원래 길이가 된다.
-        animate(fullStretch, 0, {
-          duration: 0.65,
-          delay: 1.05,
-          ease: EASE_DRAW,
-          onUpdate: (value) => upPathEl.setAttribute("d", upPath(value)),
-        }),
+        track(
+          animate(fullStretch, 0, {
+            duration: 0.65,
+            delay: 1.05,
+            ease: EASE_DRAW,
+            onUpdate: (value) => upPathEl.setAttribute("d", upPath(value)),
+          }),
+        ),
         // 다 올라올 즈음 붉은색에서 글자색으로 물든다.
-        animate(up, { color: [UP_RED, textColor] }, { duration: 0.35, delay: 1.5, ease: EASE_SOFT }),
+        track(animate(up, { color: [UP_RED, textColor] }, { duration: 0.35, delay: 1.5, ease: EASE_SOFT })),
       ]);
       if (disposed || exiting) return;
 
@@ -211,13 +248,22 @@ export default function SiteIntro() {
       if (disposed || exiting) return;
 
       // 4) 퇴장.
-      await exit();
+      await exit(false);
     };
+
+    skipRef.current = () => {
+      if (exiting) return;
+      running.forEach((controls) => controls.stop());
+      exit(true);
+    };
+    window.addEventListener("keydown", onKey);
 
     run();
 
     return () => {
       disposed = true;
+      skipRef.current = null;
+      window.removeEventListener("keydown", onKey);
       unlockScroll();
       showHeaderLogo();
     };
@@ -230,7 +276,8 @@ export default function SiteIntro() {
       ref={scope}
       data-site-intro
       aria-hidden
-      className="fixed inset-0 z-100"
+      onClick={() => skipRef.current?.()}
+      className="fixed inset-0 z-100 cursor-pointer"
     >
       <div data-intro-bg className="absolute inset-0 bg-bg will-change-transform" />
 
