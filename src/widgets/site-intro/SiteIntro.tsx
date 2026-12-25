@@ -153,7 +153,7 @@ export default function SiteIntro() {
         animate(fill, { "--wipe": WIPE_TO }, settle);
         animate(strokes, { opacity: 0 }, settle);
         animate(symbol, { x: "0%", scale: 1 }, settle);
-        animate(start, { opacity: 1, x: 0, filter: "blur(0px)" }, settle);
+        animate(start, { opacity: 1, x: 0 }, settle);
         animate(up, { y: "0vh" }, settle);
         if (startEl) animate(up, { color: getComputedStyle(startEl).color }, settle);
       }
@@ -162,23 +162,23 @@ export default function SiteIntro() {
         fly
           ? animate(
               mark,
-              { ...fly, opacity: 1, filter: "blur(0px)" },
+              { ...fly, opacity: 1 },
               { duration: 0.9 * k, ease: EASE_CURTAIN },
             )
           : animate(mark, { y: -36, opacity: 0 }, { duration: 0.45 * k, ease: EASE_CURTAIN }),
         // 헤더 로고의 글자 두께에 맞춰 덧그린 외곽선을 없앤다.
         animate(`${start} path, ${up} path`, { strokeWidth: 0 }, { duration: 0.9 * k, ease: EASE_CURTAIN }),
-        animate("[data-intro-bg]", { y: "-100%" }, { duration: 0.8 * k, delay: 0.1 * k, ease: EASE_CURTAIN }),
+        animate("[data-intro-bg]", { transform: ["translateY(0%)", "translateY(-100%)"] }, { duration: 0.8 * k, delay: 0.1 * k, ease: EASE_CURTAIN }),
       ]);
       if (!disposed) finish();
     };
 
     const run = async () => {
-      // 1) 선 긋기. 로고 전체가 흐릿하게 아주 살짝(3%) 다가오고, 선은 옅게 시작해 또렷해진다.
+      // 1) 선 긋기. 로고 전체가 아주 살짝(3%) 다가오고, 선은 옅게 시작해 또렷해진다.
       track(
         animate(
           mark,
-          { opacity: [0, 1], scale: [0.97, 1], filter: ["blur(4px)", "blur(0px)"] },
+          { opacity: [0, 1], scale: [0.97, 1] },
           { duration: 1.2, ease: EASE_OUT },
         ),
       );
@@ -224,7 +224,7 @@ export default function SiteIntro() {
         track(
           animate(
             start,
-            { opacity: [0, 1], x: [-20, 0], filter: ["blur(6px)", "blur(0px)"] },
+            { opacity: [0, 1], x: [-20, 0] },
             { duration: 0.5, delay: 0.42, ease: EASE_OUT },
           ),
         ),

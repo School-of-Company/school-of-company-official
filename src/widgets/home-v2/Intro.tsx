@@ -23,7 +23,7 @@ export default function Intro() {
           >
             <div
               aria-hidden
-              className="absolute left-1/2 top-1/2 size-[160%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/20 blur-3xl"
+              className="absolute left-1/2 top-1/2 size-[220%] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgba(255,59,92,0.2),rgba(255,59,92,0.1)_45%,transparent)]"
             />
             <Logo className="relative w-full" idPrefix="intro-logo" />
           </motion.div>

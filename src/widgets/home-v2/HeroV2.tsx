@@ -35,7 +35,7 @@ function Chars({ lines, lineClassName }: { lines: string[]; lineClassName?: stri
             <span
               key={`${ci}-${ch}`}
               data-distance={Math.abs(offsets[li] + ci - center)}
-              className="inline-block opacity-0 will-change-[opacity,filter] motion-reduce:opacity-100"
+              className="inline-block opacity-0 will-change-[opacity] lg:will-change-[opacity,filter] motion-reduce:opacity-100"
             >
               {ch === " " ? " " : ch}
             </span>
@@ -46,8 +46,9 @@ function Chars({ lines, lineClassName }: { lines: string[]; lineClassName?: stri
   );
 }
 
-const HIDDEN = { opacity: 0, filter: "blur(30px)" };
-const SHOWN = { opacity: 1, filter: "blur(0px)" };
+// 글자마다 거는 blur는 모바일 GPU에 부담이 커서, 넓은 화면에서만 쓰고 모바일은 투명도만 바꾼다.
+const BLUR = { hidden: { opacity: 0, filter: "blur(12px)" }, shown: { opacity: 1, filter: "blur(0px)" } };
+const FADE = { hidden: { opacity: 0 }, shown: { opacity: 1 } };
 // 한 주기(ms). 나타나는 구간 → 유지 → 사라지는 구간으로 나뉜다.
 const CYCLE = 7600;
 const IN_START = 300;
@@ -57,6 +58,7 @@ const OUT_START = 5800;
 // 글자들이 중앙에서 바깥쪽으로 블러가 풀리며 나타났다가, 같은 순서로 다시 흐려지는 반복 애니메이션.
 function animateChars(root: HTMLElement) {
   const animations: Animation[] = [];
+  const { hidden, shown } = window.matchMedia("(min-width: 1024px)").matches ? BLUR : FADE;
 
   for (const block of root.querySelectorAll<HTMLElement>("[data-hero-text]")) {
     const chars = [...block.querySelectorAll<HTMLElement>("[data-distance]")];
@@ -75,12 +77,12 @@ function animateChars(root: HTMLElement) {
       animations.push(
         el.animate(
           [
-            { ...HIDDEN, offset: 0 },
-            { ...HIDDEN, offset: inStart },
-            { ...SHOWN, offset: inEnd },
-            { ...SHOWN, offset: outStart },
-            { ...HIDDEN, offset: outEnd },
-            { ...HIDDEN, offset: 1 },
+            { ...hidden, offset: 0 },
+            { ...hidden, offset: inStart },
+            { ...shown, offset: inEnd },
+            { ...shown, offset: outStart },
+            { ...hidden, offset: outEnd },
+            { ...hidden, offset: 1 },
           ],
           {
             duration: CYCLE,
@@ -104,6 +106,20 @@ export default function HeroV2() {
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const animations = animateChars(root);
+
+    // 히어로는 sticky라 본문에 완전히 덮인 뒤에도 화면 안에 남아 계속 그려진다.
+    // 본문이 화면 맨 위에 닿으면(= 다 덮이면) 모두 멈추고, 다시 보이면 이어서 재생한다.
+    const covered = new IntersectionObserver(
+      ([entry]) => {
+        root.toggleAttribute("data-covered", entry.isIntersecting);
+        for (const a of animations) {
+          if (entry.isIntersecting) a.pause();
+          else a.play();
+        }
+      },
+      { rootMargin: "0px 0px -99% 0px" },
+    );
+    if (root.nextElementSibling) covered.observe(root.nextElementSibling);
 
     // 마우스 위치를 부드럽게 따라가는 패럴랙스 (lerp).
     let cleanupPointer: (() => void) | undefined;
@@ -146,6 +162,7 @@ export default function HeroV2() {
     }
 
     return () => {
+      covered.disconnect();
       for (const a of animations) a.cancel();
       cleanupPointer?.();
     };
@@ -156,13 +173,14 @@ export default function HeroV2() {
       ref={ref}
       id="top"
       aria-label="스타트업 소개"
-      className="sticky top-0 isolate flex min-h-dvh w-full flex-col overflow-hidden bg-bg text-fg [--hero-pointer-x:0px] [--hero-pointer-y:0px]"
+      className="sticky top-0 isolate flex min-h-svh w-full flex-col overflow-hidden bg-bg text-fg [--hero-pointer-x:0px] [--hero-pointer-y:0px]"
     >
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div aria-hidden className="hero-backdrop pointer-events-none absolute inset-0 overflow-hidden">
         <div className="hero-initial absolute inset-0" />
         <div className="hero-energy absolute inset-0">
           <HeroWings />
         </div>
+        <div className="hero-cover absolute inset-y-0 left-0 w-[200%]" />
 
         <div className="hero-glass absolute inset-0 flex">
           {SLATS.map((s) => (
@@ -180,7 +198,7 @@ export default function HeroV2() {
           ))}
         </div>
 
-        <div className="hero-sheen absolute -inset-[30%] bg-[linear-gradient(112deg,transparent_36%,rgba(255,255,255,0.08)_46%,transparent_56%)] mix-blend-screen" />
+        <div className="hero-sheen absolute -inset-[30%] bg-[linear-gradient(112deg,transparent_36%,rgba(255,255,255,0.08)_46%,transparent_56%)]" />
         <div className="absolute inset-x-0 bottom-0 h-[240px] bg-linear-to-b from-transparent to-bg lg:h-[300px]" />
       </div>
 
@@ -203,13 +221,13 @@ export default function HeroV2() {
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/recruit"
-            className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-white/70 bg-white/30 px-6 py-2 text-base font-semibold text-fg backdrop-blur-sm transition-colors hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/20 lg:text-xl lg:leading-8 lg:text-accent-soft"
+            className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-white/70 bg-white/30 px-6 py-2 text-base font-semibold text-fg transition-colors hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/20 lg:text-xl lg:leading-8 lg:text-accent-soft"
           >
             11기 모집 안내 바로가기
           </Link>
           <a
             href="#projects"
-            className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-white/70 bg-white/30 px-6 py-2 text-base font-semibold text-fg backdrop-blur-sm transition-colors hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/20 lg:text-xl lg:leading-8 lg:text-accent-soft"
+            className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-white/70 bg-white/30 px-6 py-2 text-base font-semibold text-fg transition-colors hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/20 lg:text-xl lg:leading-8 lg:text-accent-soft"
           >
             스타트업 프로젝트 보기
           </a>

@@ -44,14 +44,15 @@ export function Eyebrow({ children, center, index }: { children: ReactNode; cent
   );
 }
 
+// x·y·scale 대신 transform 문자열을 쓴다. 그래야 메인 스레드가 바빠도 컴포지터에서 끊기지 않고 재생된다.
 // 블러(filter)는 쓰지 않는다. 연출이 끝난 뒤에도 filter가 남아 글자가 흐릿해지거나 그라데이션이 깜빡였다.
 function TitleWord({ word, index, gradient }: { word: string; index: number; gradient?: boolean }) {
   return (
     <span className="mr-[0.26em] inline-block overflow-hidden pb-[0.12em] align-bottom last:mr-0">
       <motion.span
         className={`inline-block ${gradient ? "text-gradient" : ""}`}
-        initial={{ y: "100%", opacity: 0 }}
-        whileInView={{ y: 0, opacity: 1 }}
+        initial={{ transform: "translateY(100%)", opacity: 0 }}
+        whileInView={{ transform: "translateY(0%)", opacity: 1 }}
         viewport={{ once: true, margin: "-8% 0px" }}
         transition={{ duration: 0.9, delay: index * 0.06, ease: EASE_OUT }}
       >
@@ -115,8 +116,8 @@ export function Pop({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 70, scale: 0.94 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      initial={{ opacity: 0, transform: "translateY(70px) scale(0.94)" }}
+      whileInView={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
       viewport={{ once: true, margin: "-8% 0px" }}
       transition={{ duration: 1, delay, ease: EASE_OUT }}
       className={className}
