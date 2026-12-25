@@ -13,7 +13,7 @@ import {
 } from "@/entities/track";
 
 const TRACK_ART: Partial<Record<string, typeof ClientIcon>> = {
-  frontend: ClientIcon,
+  client: ClientIcon,
   backend: BackendIcon,
   devops: DevopsIcon,
   ai: AiIcon,
