@@ -73,8 +73,8 @@ export default function PhotoSpread() {
   const reduce = useReducedMotionSafe();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const raw = useTransform(scrollYProgress, [0.08, 0.82], [0, 1]);
-  // 스크롤을 멈춰도 관성처럼 미끄러지다 멎는다. 튕기지는 않게 감쇠를 충분히 준다.
-  const p = useSpring(raw, { stiffness: 90, damping: 20, mass: 0.8, restDelta: 0.0005 });
+  // 스크롤의 거친 단계를 부드럽게 잇는다. 너무 무르면 손가락보다 늦게 따라와 모바일에서 밀리는 느낌이 난다.
+  const p = useSpring(raw, { stiffness: 300, damping: 30, mass: 0.4, restDelta: 0.0005 });
   const textOpacity = useTransform(p, [0.35, 0.85], [0, 1]);
   const textScale = useTransform(p, [0.3, 1], [0.55, 1]);
 
@@ -83,11 +83,12 @@ export default function PhotoSpread() {
       <div ref={ref} className={reduce ? "" : "h-[280vh]"}>
         <motion.div
           style={{ "--p": reduce ? 1 : p } as CSSProperties}
-          className="sticky top-0 h-dvh overflow-hidden [--u:min(0.9vw,1vh)] lg:[--u:min(0.8vw,1.35vh)]"
+          // dvh는 모바일 주소창이 접히고 펴질 때마다 바뀌어 사진이 튄다. 바뀌지 않는 lvh로 고정한다.
+          className="sticky top-0 h-lvh overflow-hidden [--u:min(0.9vw,1vh)] lg:[--u:min(0.8vw,1.35vh)]"
         >
           <motion.h2
             style={{ opacity: reduce ? 1 : textOpacity, scale: reduce ? 1 : textScale }}
-            className="absolute inset-0 grid place-content-center px-6 text-center text-[clamp(30px,4.4vw,80px)] font-bold leading-[1.22] tracking-[-0.035em]"
+            className="absolute inset-0 grid place-content-center will-change-[transform,opacity] px-6 text-center text-[clamp(30px,4.4vw,80px)] font-bold leading-[1.22] tracking-[-0.035em]"
           >
             <span>직접 만들고,</span>
             <span>
@@ -99,7 +100,7 @@ export default function PhotoSpread() {
             <div
               key={photo.src}
               style={{ ...spotVars(photo.mobile, "m"), ...spotVars(photo.desktop, "d") } as CSSProperties}
-              className="absolute left-1/2 top-1/2 size-[calc(var(--u)*44)] [transform:translate(-50%,-50%)_translate(var(--mx),var(--my))_scale(var(--ms))] lg:size-[calc(var(--u)*28)] lg:[transform:translate(-50%,-50%)_translate(var(--dx),var(--dy))_scale(var(--ds))]"
+              className="absolute left-1/2 top-1/2 size-[calc(var(--u)*44)] will-change-transform [transform:translate(-50%,-50%)_translate(var(--mx),var(--my))_scale(var(--ms))] lg:size-[calc(var(--u)*28)] lg:[transform:translate(-50%,-50%)_translate(var(--dx),var(--dy))_scale(var(--ds))]"
             >
               <Image
                 src={photo.src}

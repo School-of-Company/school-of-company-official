@@ -109,11 +109,28 @@ function useOneStepPerWheel(ref: RefObject<HTMLDivElement | null>) {
       window.scrollTo({ top: last, behavior: "instant" });
     };
 
-    window.addEventListener("wheel", onWheel, { passive: false });
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
+    const el = ref.current;
+    if (!el) return;
+    const detach = () => {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("scroll", onScroll);
+    };
+    // passive가 아닌 휠 리스너는 페이지 전체의 스크롤을 메인 스레드에 묶는다. 구역이 가까울 때만 붙인다.
+    // 모바일에서는 숨겨져 있어 붙지 않는다.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        detach();
+        if (!entry.isIntersecting) return;
+        last = window.scrollY;
+        window.addEventListener("wheel", onWheel, { passive: false });
+        window.addEventListener("scroll", onScroll, { passive: true });
+      },
+      { rootMargin: "50% 0px" },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      detach();
     };
   }, [ref]);
 }

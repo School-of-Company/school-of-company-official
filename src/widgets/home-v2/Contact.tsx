@@ -29,7 +29,7 @@ export default function Contact() {
             </motion.div>
             <div
               aria-hidden
-              className="pointer-events-none absolute -left-[10%] -top-[40%] -z-10 aspect-square w-[60%] rounded-full bg-white/10 blur-[100px]"
+              className="pointer-events-none absolute -left-[20%] -top-[50%] -z-10 aspect-square w-[80%] bg-[radial-gradient(closest-side,rgba(255,255,255,0.1),rgba(255,255,255,0.05)_50%,transparent)]"
             />
 
             <motion.p
@@ -55,7 +55,7 @@ export default function Contact() {
             >
               <a
                 href="mailto:schoolofcompany@gmail.com"
-                className="rounded-full bg-white/15 px-6 py-3 text-[clamp(14px,1.1vw,18px)] font-semibold backdrop-blur-sm transition-colors hover:bg-white/25"
+                className="rounded-full bg-white/15 px-6 py-3 text-[clamp(14px,1.1vw,18px)] font-semibold transition-colors hover:bg-white/25"
               >
                 schoolofcompany@gmail.com
               </a>
@@ -63,7 +63,7 @@ export default function Contact() {
                 href="https://www.schoolofcompany.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full bg-white/15 px-6 py-3 text-[clamp(14px,1.1vw,18px)] font-semibold backdrop-blur-sm transition-colors hover:bg-white/25"
+                className="rounded-full bg-white/15 px-6 py-3 text-[clamp(14px,1.1vw,18px)] font-semibold transition-colors hover:bg-white/25"
               >
                 schoolofcompany.com
               </a>

@@ -245,13 +245,11 @@ body {
 }
 
 /* ---- home hero: glass slats + energy reveal (restored) ---- */
-@keyframes hero-energy-reveal {
-  0% { -webkit-mask-size: 0.01% 100%; mask-size: 0.01% 100%; }
-  100% { -webkit-mask-size: 200% 100%; mask-size: 200% 100%; }
-}
-@keyframes hero-glass-reveal {
-  0% { clip-path: inset(0 100% 0 0); }
-  100% { clip-path: inset(0); }
+/* 매 프레임 바뀌는 값은 transform과 opacity뿐이다. mask-size, clip-path, backdrop-filter는
+   화면 전체를 다시 그리게 해 모바일에서 끊긴다. */
+@keyframes hero-cover-reveal {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(50%); }
 }
 @keyframes hero-slat-appear {
   0% { opacity: 0; }
@@ -281,16 +279,15 @@ body {
   --hw-light-opacity: 0.35;
 }
 
-.hw-base { fill: var(--hw-base); }
 .hw-band { stroke: var(--hw-band); }
 .hw-deep { fill: var(--hw-deep); }
 .hw-coral { fill: var(--hw-coral); }
 .hw-deep2 { fill: var(--hw-deep2); }
 .hw-light { stroke: var(--hw-light); opacity: var(--hw-light-opacity); }
 
-@keyframes hw-drift-a { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(50px, -28px); } }
-@keyframes hw-drift-b { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-44px, 26px); } }
-@keyframes hw-drift-c { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(36px, -16px); } }
+@keyframes hw-drift-a { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(3.1%, -3.1%); } }
+@keyframes hw-drift-b { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-2.8%, 2.9%); } }
+@keyframes hw-drift-c { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(2.2%, -1.8%); } }
 .hw-drift-a { animation: hw-drift-a 22s ease-in-out infinite; }
 .hw-drift-b { animation: hw-drift-b 26s ease-in-out infinite; }
 .hw-drift-c { animation: hw-drift-c 19s ease-in-out infinite; }
@@ -300,23 +297,13 @@ body {
 }
 
 .hero-energy {
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 55%, rgb(0 0 0 / 0.72) 70%, rgb(0 0 0 / 0.22) 88%, transparent 100%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 55%, rgb(0 0 0 / 0.72) 70%, rgb(0 0 0 / 0.22) 88%, transparent 100%);
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: left;
-  mask-position: left;
-  -webkit-mask-size: 200% 100%;
-  mask-size: 200% 100%;
   transform: translate3d(calc(var(--hero-pointer-x) * 0.08), calc(var(--hero-pointer-y) * 0.05), 0);
-  will-change: transform, mask-size;
-  animation: hero-energy-reveal 5.2s cubic-bezier(0.45, 0.05, 0.25, 1) 0.4s both;
 }
 
-.hero-glass {
-  clip-path: inset(0);
-  will-change: clip-path;
-  animation: hero-glass-reveal 2.2s cubic-bezier(0.33, 0, 0.15, 1) 0.4s both;
+/* 바탕색 덮개가 오른쪽으로 물러나며 빛이 왼쪽부터 번지듯 드러난다. 왼쪽 절반은 부드러운 경계다. */
+.hero-cover {
+  background: linear-gradient(90deg, transparent, var(--hw-base) 50%);
+  animation: hero-cover-reveal 5.2s cubic-bezier(0.45, 0.05, 0.25, 1) 0.4s both;
 }
 
 .hero-slat {
@@ -326,8 +313,6 @@ body {
   border-left: 1px solid rgb(255 255 255 / 0.34);
   background: linear-gradient(90deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.07) 52%, rgb(255 59 92 / 0.06));
   box-shadow: inset 1px 0 rgb(255 255 255 / 0.2), 8px 0 22px rgb(255 59 92 / 0.04);
-  -webkit-backdrop-filter: blur(5px) saturate(1.06);
-  backdrop-filter: blur(5px) saturate(1.06);
   will-change: transform;
   transform: translate3d(
     calc(var(--hero-pointer-x) * var(--slat-depth) + var(--slat-wave)),
@@ -365,8 +350,6 @@ body {
 @media (max-width: 700px) {
   .hero-slat {
     flex-basis: 9%;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
   .hero-slat:nth-child(n + 13) {
     display: none;
@@ -376,9 +359,30 @@ body {
   }
 }
 
+/* 터치 화면에는 마우스 패럴랙스가 없고, 확대된 큰 레이어는 메모리를 많이 쓴다. 배경은 한 번만 그린다. */
+@media (max-width: 1023px), (hover: none) {
+  .hero-slat {
+    will-change: auto;
+  }
+  .hw-drift-a,
+  .hw-drift-b,
+  .hw-drift-c {
+    animation: none;
+  }
+}
+
+/* 본문에 완전히 덮인 히어로는 그리지 않는다. 값은 HeroV2가 스크롤 위치에 따라 붙인다. */
+[data-covered] .hero-backdrop {
+  visibility: hidden;
+}
+[data-covered] :is(.hero-cover, .hero-slat, .hero-sheen, .hero-arrow, .hw-drift-a, .hw-drift-b, .hw-drift-c) {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-energy,
-  .hero-glass,
+  .hero-cover {
+    display: none;
+  }
   .hero-slat,
   .hero-sheen,
   .hw-drift-a,
@@ -386,9 +390,21 @@ body {
   .hw-drift-c {
     animation: none;
   }
-  .hero-energy {
-    -webkit-mask-size: 200% 100%;
-    mask-size: 200% 100%;
-  }
 }
 
+/* ---- 홈: 섹션 배경에서 떠다니는 빛 (deck.tsx의 BandGlow) ---- */
+@keyframes band-glow-a { 50% { transform: translate(17%, 11%); } }
+@keyframes band-glow-b { 50% { transform: translate(-14%, -9%); } }
+@media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .band-glow-a { animation: band-glow-a 18s ease-in-out infinite; }
+  .band-glow-b { animation: band-glow-b 23s ease-in-out infinite; }
+}
+
+/* 스크롤되는 내용 위의 배경 흐림은 매 프레임 다시 계산된다. 모바일에서는 거의 불투명한 면으로 대신한다. */
+@media (max-width: 1023px) {
+  .frost {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: rgb(var(--bg) / 0.94);
+  }
+}
