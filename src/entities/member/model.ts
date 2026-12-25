@@ -78,6 +78,7 @@ const ROSTER: Record<number, Partial<Record<Major, Entry[]>>> = {
       ["정종윤", "jyx-07"],
     ],
     devops: [["박채은", "chaeeun-09"]],
+    security: [["이찬진", "coldlose"]],
   },
   10: {
     client: [["김민욱", "wook10"]],
@@ -88,7 +89,6 @@ const ROSTER: Record<number, Partial<Record<Major, Entry[]>>> = {
     ],
     devops: [["최형지", "hyeongji-choi"]],
     ai: [["임서하", "Ims2oha"]],
-    security: [["이찬진", "coldlose"]],
   },
 };
 
