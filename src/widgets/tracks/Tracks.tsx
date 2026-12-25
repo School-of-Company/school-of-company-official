@@ -5,15 +5,15 @@ import { CARD_RADIUS, Eyebrow, Pop, Title } from "@/widgets/home-v2/toss";
 import {
   TRACKS,
   type Track,
-  FrontendIcon,
+  ClientIcon,
   BackendIcon,
   DevopsIcon,
   AiIcon,
   DesignIcon,
 } from "@/entities/track";
 
-const TRACK_ART: Partial<Record<string, typeof FrontendIcon>> = {
-  frontend: FrontendIcon,
+const TRACK_ART: Partial<Record<string, typeof ClientIcon>> = {
+  frontend: ClientIcon,
   backend: BackendIcon,
   devops: DevopsIcon,
   ai: AiIcon,

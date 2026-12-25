@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-export function FrontendIcon(props: SVGProps<SVGSVGElement>) {
+export function ClientIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg aria-hidden viewBox="0 0 28 27" fill="none" {...props}>
       <rect
