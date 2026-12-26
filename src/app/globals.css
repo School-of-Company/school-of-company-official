@@ -402,6 +402,11 @@ body {
   .band-glow-b { animation: band-glow-b 23s ease-in-out infinite; }
 }
 
+/* 화면 밖의 반복 애니메이션은 멈춘다. 값은 usePauseOffscreen이 붙인다. */
+[data-offscreen] :is(.band-glow-a, .band-glow-b, .animate-marquee, .animate-marquee-reverse) {
+  animation-play-state: paused;
+}
+
 /* 스크롤되는 내용 위의 배경 흐림은 매 프레임 다시 계산된다. 모바일에서는 거의 불투명한 면으로 대신한다. */
 @media (max-width: 1023px) {
   .frost {
