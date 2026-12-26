@@ -21,6 +21,8 @@ const FRAME = "relative block aspect-video overflow-hidden rounded-[clamp(18px,2
 // 배경과 같은 흰색·검은색 이미지도 가장자리가 보이게 한다
 const EDGE = "absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-fg/10";
 
+const WIPE = "transition-[translate] duration-[900ms] ease-in-out motion-reduce:transition-none";
+
 const TITLE = ["교육, 지역, 행사에서", "직접 운영한 서비스"];
 
 function MobileList() {
@@ -210,19 +212,24 @@ function PinnedStage() {
 
           {/* 왼쪽 링크와 같은 곳으로 가므로 키보드와 화면 낭독기에서는 건너뛴다 */}
           <Link href={`/projects/${FEATURED[active].slug}`} tabIndex={-1} aria-hidden className={FRAME}>
-            {/* 다음 화면이 아래에서 올라와 앞 화면을 덮는다 */}
+            {/* 다음 화면이 아래에서부터 드러나며 앞 화면을 덮는다. 틀은 올리고 이미지는 같은 만큼 내려 제자리에 둔다.
+                clip-path와 달리 transform은 매 프레임 다시 그리지 않는다. */}
             {FEATURED.map((f, i) => (
-              <Image
+              <span
                 key={f.slug}
-                src={f.image}
-                alt=""
-                fill
-                sizes="680px"
-                loading={near ? "eager" : "lazy"}
-                className={`object-cover transition-[clip-path] duration-[900ms] ease-in-out motion-reduce:transition-none ${
-                  i <= active ? "[clip-path:inset(0)]" : "[clip-path:inset(100%_0_0_0)]"
-                }`}
-              />
+                className={`absolute inset-0 overflow-hidden ${WIPE} ${i <= active ? "" : "translate-y-full"}`}
+              >
+                <span className={`absolute inset-0 ${WIPE} ${i <= active ? "" : "-translate-y-full"}`}>
+                  <Image
+                    src={f.image}
+                    alt=""
+                    fill
+                    sizes="680px"
+                    loading={near ? "eager" : "lazy"}
+                    className="object-cover"
+                  />
+                </span>
+              </span>
             ))}
             <span className={EDGE} />
           </Link>

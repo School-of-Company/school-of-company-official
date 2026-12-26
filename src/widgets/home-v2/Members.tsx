@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { MAJORS, MEMBERS, githubAvatar, githubUrl } from "@/entities/member";
 import type { Major, Member } from "@/entities/member";
+import { usePauseOffscreen } from "@/shared/lib";
 import { Container, CountUp } from "./deck";
 import { Eyebrow, Title } from "./toss";
 
@@ -112,6 +113,7 @@ function MarqueeRow({ people, reverse }: { people: Member[]; reverse: boolean })
 
 export default function Members() {
   const stageRef = useRef<HTMLDivElement>(null);
+  usePauseOffscreen(stageRef);
 
   // 이름표 뒤로 커서를 따라다니는 은은한 빛
   const onStageMove = (e: React.PointerEvent) => {

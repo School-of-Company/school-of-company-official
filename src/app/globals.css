@@ -2,6 +2,16 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* 폰트를 받는 동안 쓰는 대체 글꼴. 글자 크기를 Pretendard에 맞춰, 바뀔 때 줄이 밀리지 않게 한다. */
+@font-face {
+  font-family: "Pretendard Fallback";
+  src: local("Arial");
+  ascent-override: 93.76%;
+  descent-override: 23.75%;
+  line-gap-override: 0%;
+  size-adjust: 101.55%;
+}
+
 @theme {
   --color-bg: rgb(var(--bg));
   --color-surface: rgb(var(--surface));
@@ -15,7 +25,7 @@
   --color-accent-dim: rgb(var(--accent-dim));
 
   --font-sans:
-    var(--font-pretendard), -apple-system, system-ui, sans-serif;
+    "Pretendard Variable", "Pretendard Fallback", -apple-system, system-ui, sans-serif;
 
   --background-image-hero-glow: radial-gradient(
     60% 50% at 50% 0%,
@@ -375,6 +385,8 @@ body {
 [data-covered] .hero-backdrop {
   visibility: hidden;
 }
+/* 인트로가 재생되는 동안에도 멈춘다. 값은 SiteIntro가 붙인다. */
+[data-intro-playing] :is(.hero-cover, .hero-slat, .hero-sheen, .hero-arrow, .hw-drift-a, .hw-drift-b, .hw-drift-c),
 [data-covered] :is(.hero-cover, .hero-slat, .hero-sheen, .hero-arrow, .hw-drift-a, .hw-drift-b, .hw-drift-c) {
   animation-play-state: paused;
 }
@@ -398,6 +410,11 @@ body {
 @media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
   .band-glow-a { animation: band-glow-a 18s ease-in-out infinite; }
   .band-glow-b { animation: band-glow-b 23s ease-in-out infinite; }
+}
+
+/* 화면 밖의 반복 애니메이션은 멈춘다. 값은 usePauseOffscreen이 붙인다. */
+[data-offscreen] :is(.band-glow-a, .band-glow-b, .animate-marquee, .animate-marquee-reverse) {
+  animation-play-state: paused;
 }
 
 /* 스크롤되는 내용 위의 배경 흐림은 매 프레임 다시 계산된다. 모바일에서는 거의 불투명한 면으로 대신한다. */
