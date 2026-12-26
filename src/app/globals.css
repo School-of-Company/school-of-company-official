@@ -2,6 +2,16 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* 폰트를 받는 동안 쓰는 대체 글꼴. 글자 크기를 Pretendard에 맞춰, 바뀔 때 줄이 밀리지 않게 한다. */
+@font-face {
+  font-family: "Pretendard Fallback";
+  src: local("Arial");
+  ascent-override: 93.76%;
+  descent-override: 23.75%;
+  line-gap-override: 0%;
+  size-adjust: 101.55%;
+}
+
 @theme {
   --color-bg: rgb(var(--bg));
   --color-surface: rgb(var(--surface));
@@ -15,7 +25,7 @@
   --color-accent-dim: rgb(var(--accent-dim));
 
   --font-sans:
-    var(--font-pretendard), -apple-system, system-ui, sans-serif;
+    "Pretendard Variable", "Pretendard Fallback", -apple-system, system-ui, sans-serif;
 
   --background-image-hero-glow: radial-gradient(
     60% 50% at 50% 0%,
