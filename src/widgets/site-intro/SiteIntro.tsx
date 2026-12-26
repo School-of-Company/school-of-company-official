@@ -89,6 +89,40 @@ function shouldSkip() {
   return played || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+// 인트로에 가려진 히어로가 함께 움직이며 GPU를 쓰지 않도록 멈춰 둔다.
+// 반환한 함수를 부르면 멈춘 시간만큼 앞으로 보낸 뒤 이어서 재생한다.
+function pauseHero() {
+  const root = document.documentElement;
+  const hero = document.getElementById("top");
+  const pausedAt = performance.now();
+  let scripted: Animation[] = [];
+  // CSS 애니메이션은 pause()로 멈추면 이후 animation-play-state가 듣지 않으므로 속성으로 멈춘다.
+  root.setAttribute("data-intro-playing", "");
+  // 히어로의 글자 애니메이션은 이 effect보다 늦게 만들어진다.
+  const frame = requestAnimationFrame(() => {
+    scripted = (hero?.getAnimations({ subtree: true }) ?? []).filter(
+      (animation) => !(animation instanceof CSSAnimation) && animation.playState === "running",
+    );
+    scripted.forEach((animation) => animation.pause());
+  });
+
+  let resumed = false;
+  return () => {
+    if (resumed) return;
+    resumed = true;
+    cancelAnimationFrame(frame);
+    const elapsed = performance.now() - pausedAt;
+    const css = (hero?.getAnimations({ subtree: true }) ?? []).filter(
+      (animation) => animation instanceof CSSAnimation && animation.playState === "paused",
+    );
+    root.removeAttribute("data-intro-playing");
+    scripted.forEach((animation) => animation.play());
+    for (const animation of [...css, ...scripted]) {
+      animation.currentTime = Number(animation.currentTime ?? 0) + elapsed;
+    }
+  };
+}
+
 export default function SiteIntro() {
   const scope = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(false);
@@ -116,6 +150,7 @@ export default function SiteIntro() {
       if (headerLogo) headerLogo.style.visibility = "";
     };
     window.scrollTo(0, 0);
+    const resumeHero = pauseHero();
 
     // StrictMode(dev)에서는 effect가 두 번 돈다. 첫 실행은 cleanup에서 취소되고
     // 두 번째 실행이 처음부터 다시 재생하므로, played는 끝까지 재생된 뒤에만 켠다.
@@ -200,6 +235,7 @@ export default function SiteIntro() {
         easing: EASE_CURTAIN,
       });
       flight.onfinish = finish;
+      resumeHero();
     };
 
     // 전체 일정을 한 번에 예약한다. 단계마다 타이머로 이어 붙이면 메인 스레드가 바쁠 때 사이가 벌어진다.
@@ -296,6 +332,7 @@ export default function SiteIntro() {
       window.removeEventListener("keydown", onKey);
       unlockScroll();
       showHeaderLogo();
+      resumeHero();
     };
   }, []);
 
