@@ -13,6 +13,8 @@ const SLATS = Array.from({ length: 20 }, (_, index) => ({
   wave: `${(0.8 * Math.sin(0.72 * index)).toFixed(3)}px`,
 }));
 
+const GHOSTS = ["[text-shadow:0_0_18px_currentColor]", "[text-shadow:0_0_7px_currentColor]"];
+
 // 글자 하나하나를 span으로 쪼갠다. 문단 전체의 중앙에서 떨어진 거리를 data-distance로 기록해 두면
 // 중앙에서 바깥쪽으로 퍼지며 나타나는 순서를 계산할 수 있다.
 function Chars({ lines, lineClassName }: { lines: string[]; lineClassName?: string[] }) {
@@ -37,15 +39,17 @@ function Chars({ lines, lineClassName }: { lines: string[]; lineClassName?: stri
               >
                 {ch === " " ? "\u00a0" : ch}
               </span>
-              {/* 흐린 글자. 그림자로 한 번만 그려 둔다. */}
-              {ch !== " " && (
-                <span
-                  data-ghost
-                  className="absolute inset-0 hidden opacity-0 will-change-[opacity] [-webkit-text-fill-color:transparent] [text-shadow:0_0_24px_currentColor] lg:inline-block motion-reduce:hidden"
-                >
-                  {ch}
-                </span>
-              )}
+              {/* 흐린 글자 두 단계(많이, 조금). 그림자로 한 번만 그려 둔다. */}
+              {ch !== " " &&
+                GHOSTS.map((shadow) => (
+                  <span
+                    key={shadow}
+                    data-ghost
+                    className={`absolute inset-0 opacity-0 will-change-[opacity] [-webkit-text-fill-color:transparent] motion-reduce:hidden ${shadow}`}
+                  >
+                    {ch}
+                  </span>
+                ))}
             </span>
           ))}
         </span>
@@ -54,10 +58,14 @@ function Chars({ lines, lineClassName }: { lines: string[]; lineClassName?: stri
   );
 }
 
-// 흐린 글자가 먼저 번지고 또렷한 글자로 바뀐다. filter: blur를 움직이면 글자마다 매 프레임 흐림을 다시 계산해
-// GPU가 약한 기기에서 화면 전체가 끊긴다. 미리 흐리게 그려 둔 글자와 투명도만 교차한다.
-const HIDDEN = { opacity: 0 };
-const SHOWN = { opacity: 1 };
+// 많이 흐린 글자, 조금 흐린 글자, 또렷한 글자를 차례로 겹쳐 블러가 풀리는 것처럼 보이게 한다.
+// filter: blur를 움직이면 글자마다 매 프레임 흐림을 다시 계산해 GPU가 약한 기기에서 화면 전체가 끊긴다.
+// 미리 그려 둔 글자의 투명도만 바꾼다. 값은 나타나는 구간 안의 [시작, 가장 진할 때, 끝](0~1).
+const GHOST_PHASES = [
+  [0, 0.4, 0.8],
+  [0.25, 0.65, 1],
+] as const;
+const SHARP_FROM = 0.5;
 // 한 주기(ms). 나타나는 구간 → 유지 → 사라지는 구간으로 나뉜다.
 const CYCLE = 7600;
 const IN_START = 300;
@@ -67,8 +75,6 @@ const OUT_START = 5800;
 // 글자들이 중앙에서 바깥쪽으로 블러가 풀리며 나타났다가, 같은 순서로 다시 흐려지는 반복 애니메이션.
 function animateChars(root: HTMLElement) {
   const animations: Animation[] = [];
-  // 흐린 글자는 넓은 화면에서만 쓴다. 모바일은 투명도만 바꾼다.
-  const withGhost = window.matchMedia("(min-width: 1024px)").matches;
 
   for (const block of root.querySelectorAll<HTMLElement>("[data-hero-text]")) {
     const chars = [...block.querySelectorAll<HTMLElement>("[data-distance]")];
@@ -90,40 +96,41 @@ function animateChars(root: HTMLElement) {
         iterations: Infinity,
         easing: "cubic-bezier(0.25, 0, 0.35, 1)",
       };
-      const ghost = withGhost ? el.parentElement?.querySelector<HTMLElement>("[data-ghost]") : null;
-      const inMid = ghost ? (inStart + inEnd) / 2 : inStart;
-      const outMid = ghost ? (outStart + outEnd) / 2 : outEnd;
+      // 사라질 때는 나타날 때를 거꾸로 되짚는다.
+      const appear = (t: number) => inStart + (inEnd - inStart) * t;
+      const vanish = (t: number) => outEnd - (outEnd - outStart) * t;
 
       animations.push(
         el.animate(
           [
-            { ...HIDDEN, offset: 0 },
-            { ...HIDDEN, offset: ghost ? (inStart + inMid) / 2 : inStart },
-            { ...SHOWN, offset: inEnd },
-            { ...SHOWN, offset: outStart },
-            { ...HIDDEN, offset: ghost ? (outMid + outEnd) / 2 : outEnd },
-            { ...HIDDEN, offset: 1 },
+            { opacity: 0, offset: 0 },
+            { opacity: 0, offset: appear(SHARP_FROM) },
+            { opacity: 1, offset: inEnd },
+            { opacity: 1, offset: outStart },
+            { opacity: 0, offset: vanish(SHARP_FROM) },
+            { opacity: 0, offset: 1 },
           ],
           timing,
         ),
       );
-      if (ghost) {
+      el.parentElement?.querySelectorAll<HTMLElement>("[data-ghost]").forEach((ghost, i) => {
+        const [from, peak, to] = GHOST_PHASES[i];
         animations.push(
           ghost.animate(
             [
-              { ...HIDDEN, offset: 0 },
-              { ...HIDDEN, offset: inStart },
-              { ...SHOWN, offset: inMid },
-              { ...HIDDEN, offset: inEnd },
-              { ...HIDDEN, offset: outStart },
-              { ...SHOWN, offset: outMid },
-              { ...HIDDEN, offset: outEnd },
-              { ...HIDDEN, offset: 1 },
+              { opacity: 0, offset: 0 },
+              { opacity: 0, offset: appear(from) },
+              { opacity: 1, offset: appear(peak) },
+              { opacity: 0, offset: appear(to) },
+              { opacity: 0, offset: vanish(to) },
+              { opacity: 1, offset: vanish(peak) },
+              { opacity: 0, offset: vanish(from) },
+              { opacity: 0, offset: 1 },
             ],
             timing,
           ),
         );
-      }
+      });
     });
   }
 
