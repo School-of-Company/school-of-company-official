@@ -7,12 +7,10 @@ import HeroWings from "./HeroWings";
 const SMALL_LINES = ["완성하는 사람들"];
 const BIG_LINES = ["We FINISH", "What we START"];
 
-// 슬랫(유리 띠) 20개. 나타나는 시점과 마우스 반응 깊이를 조금씩 다르게 준다.
+// 슬랫(유리 띠) 20개. 자리를 조금씩 어긋나게 해 손으로 놓은 듯한 느낌을 준다.
 const SLATS = Array.from({ length: 20 }, (_, index) => ({
   index,
-  depth: (0.4 + (index % 6) * 0.12).toFixed(2),
   wave: `${(0.8 * Math.sin(0.72 * index)).toFixed(3)}px`,
-  appearDelay: `${400 + 70 * index}ms`,
 }));
 
 // 글자 하나하나를 span으로 쪼갠다. 문단 전체의 중앙에서 떨어진 거리를 data-distance로 기록해 두면
@@ -225,13 +223,7 @@ export default function HeroV2() {
             <div
               key={s.index}
               className="hero-slat"
-              style={
-                {
-                  "--slat-depth": s.depth,
-                  "--slat-wave": s.wave,
-                  animationDelay: s.appearDelay,
-                } as React.CSSProperties
-              }
+              style={{ "--slat-wave": s.wave } as React.CSSProperties}
             />
           ))}
         </div>
