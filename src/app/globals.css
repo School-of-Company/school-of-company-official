@@ -381,10 +381,8 @@ body {
   }
 }
 
-/* 본문에 완전히 덮인 히어로는 그리지 않는다. 값은 HeroV2가 스크롤 위치에 따라 붙인다. */
-[data-covered] .hero-backdrop {
-  visibility: hidden;
-}
+/* 본문에 완전히 덮인 히어로는 멈춘다. 값은 HeroV2가 스크롤 위치에 따라 붙인다.
+   visibility로 숨기지는 않는다. 다시 보일 때 배경의 큰 blur를 새로 그리느라 스크롤이 멈춘다. */
 /* 인트로가 재생되는 동안에도 멈춘다. 값은 SiteIntro가 붙인다. */
 [data-intro-playing] :is(.hero-cover, .hero-slat, .hero-sheen, .hero-arrow, .hw-drift-a, .hw-drift-b, .hw-drift-c),
 [data-covered] :is(.hero-cover, .hero-slat, .hero-sheen, .hero-arrow, .hw-drift-a, .hw-drift-b, .hw-drift-c) {

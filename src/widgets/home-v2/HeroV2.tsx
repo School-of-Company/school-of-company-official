@@ -32,12 +32,22 @@ function Chars({ lines, lineClassName }: { lines: string[]; lineClassName?: stri
           className={`block whitespace-nowrap ${lineClassName?.[li] ?? ""}`}
         >
           {[...line].map((ch, ci) => (
-            <span
-              key={`${ci}-${ch}`}
-              data-distance={Math.abs(offsets[li] + ci - center)}
-              className="inline-block opacity-0 will-change-[opacity] lg:will-change-[opacity,filter] motion-reduce:opacity-100"
-            >
-              {ch === " " ? " " : ch}
+            <span key={`${ci}-${ch}`} className="relative inline-block">
+              <span
+                data-distance={Math.abs(offsets[li] + ci - center)}
+                className="inline-block opacity-0 will-change-[opacity] motion-reduce:opacity-100"
+              >
+                {ch === " " ? "\u00a0" : ch}
+              </span>
+              {/* 흐린 글자. 그림자로 한 번만 그려 둔다. */}
+              {ch !== " " && (
+                <span
+                  data-ghost
+                  className="absolute inset-0 hidden opacity-0 will-change-[opacity] [-webkit-text-fill-color:transparent] [text-shadow:0_0_24px_currentColor] lg:inline-block motion-reduce:hidden"
+                >
+                  {ch}
+                </span>
+              )}
             </span>
           ))}
         </span>
@@ -46,9 +56,10 @@ function Chars({ lines, lineClassName }: { lines: string[]; lineClassName?: stri
   );
 }
 
-// 글자마다 거는 blur는 모바일 GPU에 부담이 커서, 넓은 화면에서만 쓰고 모바일은 투명도만 바꾼다.
-const BLUR = { hidden: { opacity: 0, filter: "blur(12px)" }, shown: { opacity: 1, filter: "blur(0px)" } };
-const FADE = { hidden: { opacity: 0 }, shown: { opacity: 1 } };
+// 흐린 글자가 먼저 번지고 또렷한 글자로 바뀐다. filter: blur를 움직이면 글자마다 매 프레임 흐림을 다시 계산해
+// GPU가 약한 기기에서 화면 전체가 끊긴다. 미리 흐리게 그려 둔 글자와 투명도만 교차한다.
+const HIDDEN = { opacity: 0 };
+const SHOWN = { opacity: 1 };
 // 한 주기(ms). 나타나는 구간 → 유지 → 사라지는 구간으로 나뉜다.
 const CYCLE = 7600;
 const IN_START = 300;
@@ -58,7 +69,8 @@ const OUT_START = 5800;
 // 글자들이 중앙에서 바깥쪽으로 블러가 풀리며 나타났다가, 같은 순서로 다시 흐려지는 반복 애니메이션.
 function animateChars(root: HTMLElement) {
   const animations: Animation[] = [];
-  const { hidden, shown } = window.matchMedia("(min-width: 1024px)").matches ? BLUR : FADE;
+  // 흐린 글자는 넓은 화면에서만 쓴다. 모바일은 투명도만 바꾼다.
+  const withGhost = window.matchMedia("(min-width: 1024px)").matches;
 
   for (const block of root.querySelectorAll<HTMLElement>("[data-hero-text]")) {
     const chars = [...block.querySelectorAll<HTMLElement>("[data-distance]")];
@@ -74,24 +86,46 @@ function animateChars(root: HTMLElement) {
       const outStart = (OUT_START + d * outStep) / CYCLE;
       const outEnd = Math.min(outStart + (4 * outStep) / CYCLE, 1);
 
+      const timing = {
+        duration: CYCLE,
+        delay: 1200,
+        iterations: Infinity,
+        easing: "cubic-bezier(0.25, 0, 0.35, 1)",
+      };
+      const ghost = withGhost ? el.parentElement?.querySelector<HTMLElement>("[data-ghost]") : null;
+      const inMid = ghost ? (inStart + inEnd) / 2 : inStart;
+      const outMid = ghost ? (outStart + outEnd) / 2 : outEnd;
+
       animations.push(
         el.animate(
           [
-            { ...hidden, offset: 0 },
-            { ...hidden, offset: inStart },
-            { ...shown, offset: inEnd },
-            { ...shown, offset: outStart },
-            { ...hidden, offset: outEnd },
-            { ...hidden, offset: 1 },
+            { ...HIDDEN, offset: 0 },
+            { ...HIDDEN, offset: ghost ? (inStart + inMid) / 2 : inStart },
+            { ...SHOWN, offset: inEnd },
+            { ...SHOWN, offset: outStart },
+            { ...HIDDEN, offset: ghost ? (outMid + outEnd) / 2 : outEnd },
+            { ...HIDDEN, offset: 1 },
           ],
-          {
-            duration: CYCLE,
-            delay: 1200,
-            iterations: Infinity,
-            easing: "cubic-bezier(0.25, 0, 0.35, 1)",
-          },
+          timing,
         ),
       );
+      if (ghost) {
+        animations.push(
+          ghost.animate(
+            [
+              { ...HIDDEN, offset: 0 },
+              { ...HIDDEN, offset: inStart },
+              { ...SHOWN, offset: inMid },
+              { ...HIDDEN, offset: inEnd },
+              { ...HIDDEN, offset: outStart },
+              { ...SHOWN, offset: outMid },
+              { ...HIDDEN, offset: outEnd },
+              { ...HIDDEN, offset: 1 },
+            ],
+            timing,
+          ),
+        );
+      }
     });
   }
 

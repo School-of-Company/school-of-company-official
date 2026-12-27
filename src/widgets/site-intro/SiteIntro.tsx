@@ -71,7 +71,11 @@ const EASE_SOFT = "cubic-bezier(0.33, 0, 0.2, 1)"; // 색 전환: 살며시 출�
 // 각 단계의 시작 시각(ms). 색칠은 선의 끝부분이 느려지는 구간에 겹쳐, 멈칫하는 느낌 없이 이어지게 한다.
 const FILL_AT = 650;
 const SPREAD_AT = 1650;
-const EXIT_AT = 3700;
+
+// 완성된 로고를 보여 주는 시간. 그동안 퇴장에 필요한 계산을 끝내 두어, 움직이는 동안에는 할 일이 없게 한다.
+const HOLD = 100;
+// 멈춰 둘 히어로의 시점. HeroV2의 글자가 모두 나타나 있는 때다.
+const HERO_HOLD_TIME = 4700;
 
 // 사선 색칠. 색이 칠해진 S 위를 배경색 덮개가 오른쪽으로 물러난다. 경계선이 보이지 않도록 넓게 푼다.
 const COVER = {
@@ -89,37 +93,33 @@ function shouldSkip() {
   return played || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-// 인트로에 가려진 히어로가 함께 움직이며 GPU를 쓰지 않도록 멈춰 둔다.
-// 반환한 함수를 부르면 멈춘 시간만큼 앞으로 보낸 뒤 이어서 재생한다.
-function pauseHero() {
+// 인트로에 가려진 히어로가 함께 움직이며 GPU를 쓰지 않도록, 글자와 배경이 다 나타난 모습으로 멈춰 둔다.
+// 커튼이 걷힐 때는 멈춘 그림이 드러나기만 하고, 반환한 함수를 부르면 그 모습에서 이어서 재생한다.
+function holdHero() {
   const root = document.documentElement;
   const hero = document.getElementById("top");
-  const pausedAt = performance.now();
   let scripted: Animation[] = [];
   // CSS 애니메이션은 pause()로 멈추면 이후 animation-play-state가 듣지 않으므로 속성으로 멈춘다.
   root.setAttribute("data-intro-playing", "");
   // 히어로의 글자 애니메이션은 이 effect보다 늦게 만들어진다.
   const frame = requestAnimationFrame(() => {
-    scripted = (hero?.getAnimations({ subtree: true }) ?? []).filter(
-      (animation) => !(animation instanceof CSSAnimation) && animation.playState === "running",
-    );
-    scripted.forEach((animation) => animation.pause());
+    for (const animation of hero?.getAnimations({ subtree: true }) ?? []) {
+      if (!(animation instanceof CSSAnimation)) {
+        animation.pause();
+        scripted.push(animation);
+      }
+      // 한 번만 재생되는 등장 효과는 끝나기 직전에 둔다. 끝을 넘기면 다시 재생할 때 처음으로 돌아갈 수 있다.
+      const end = Number(animation.effect?.getComputedTiming().endTime ?? Infinity);
+      animation.currentTime = Math.min(HERO_HOLD_TIME, end - 1);
+    }
   });
 
-  let resumed = false;
   return () => {
-    if (resumed) return;
-    resumed = true;
     cancelAnimationFrame(frame);
-    const elapsed = performance.now() - pausedAt;
-    const css = (hero?.getAnimations({ subtree: true }) ?? []).filter(
-      (animation) => animation instanceof CSSAnimation && animation.playState === "paused",
-    );
     root.removeAttribute("data-intro-playing");
-    scripted.forEach((animation) => animation.play());
-    for (const animation of [...css, ...scripted]) {
-      animation.currentTime = Number(animation.currentTime ?? 0) + elapsed;
-    }
+    // 그새 스크롤해 본문에 덮였으면 그대로 둔다. 다시 보일 때 HeroV2가 재생한다.
+    if (!hero?.hasAttribute("data-covered")) scripted.forEach((animation) => animation.play());
+    scripted = [];
   };
 }
 
@@ -150,7 +150,8 @@ export default function SiteIntro() {
       if (headerLogo) headerLogo.style.visibility = "";
     };
     window.scrollTo(0, 0);
-    const resumeHero = pauseHero();
+    const resumeHero = holdHero();
+    let resumeTimer: ReturnType<typeof setTimeout> | undefined;
 
     // StrictMode(dev)에서는 effect가 두 번 돈다. 첫 실행은 cleanup에서 취소되고
     // 두 번째 실행이 처음부터 다시 재생하므로, played는 끝까지 재생된 뒤에만 켠다.
@@ -169,8 +170,8 @@ export default function SiteIntro() {
       return animation;
     };
     // 지금 보이는 상태에서 이어서 투명도를 바꾼다.
-    const fade = (el: Element, opacity: number, duration: number, easing = EASE_OUT) =>
-      play(el, [{ opacity: getComputedStyle(el).opacity }, { opacity }], { duration, easing });
+    const fade = (el: Element, opacity: number, duration: number, easing = EASE_OUT, delay = 0) =>
+      play(el, [{ opacity: getComputedStyle(el).opacity }, { opacity }], { duration, easing, delay });
 
     const mark = part("mark");
     const symbol = part("symbol");
@@ -189,6 +190,8 @@ export default function SiteIntro() {
       window.removeEventListener("keydown", onKey);
       showHeaderLogo();
       setDone(true);
+      // 로고가 앉고 인트로가 사라진 화면이 그려진 뒤에 히어로를 움직인다.
+      resumeTimer = setTimeout(resumeHero, 100);
     };
 
     // 배경은 커튼처럼 위로 걷히고, 로고는 작아지며 헤더 왼쪽 위 로고 자리로 올라가 앉는다.
@@ -196,7 +199,11 @@ export default function SiteIntro() {
       if (disposed || exiting) return;
       exiting = true;
       const k = fast ? 0.8 : 1;
+      const hold = fast ? 0 : HOLD;
       // 스크롤바가 돌아온 상태의 레이아웃에서 도착 지점을 재기 위해 먼저 푼다.
+      // 인트로 화면은 너비를 고정해, 스크롤바가 나타나도 로고가 옆으로 밀리지 않게 한다.
+      root.style.width = `${root.offsetWidth}px`;
+      root.style.right = "auto";
       unlockScroll();
 
       const lockup = mark.parentElement!.getBoundingClientRect();
@@ -225,17 +232,16 @@ export default function SiteIntro() {
         wordmark.style.opacity = "1";
       }
       // 두꺼운 글자를 걷어 내면 밑에 깔린 헤더 로고 두께의 글자가 남는다.
-      fade(start, 0, 900 * k, EASE_CURTAIN);
-      fade(upText, 0, 900 * k, EASE_CURTAIN);
+      fade(start, 0, 900 * k, EASE_CURTAIN, hold);
+      fade(upText, 0, 900 * k, EASE_CURTAIN, hold);
 
-      const flight = play(mark, [from, to], { duration: 900 * k, easing: EASE_CURTAIN });
+      const flight = play(mark, [from, to], { duration: 900 * k, delay: hold, easing: EASE_CURTAIN });
       play(part("bg"), [{ transform: "translateY(0%)" }, { transform: "translateY(-100%)" }], {
         duration: 800 * k,
-        delay: 100 * k,
+        delay: hold + 100 * k,
         easing: EASE_CURTAIN,
       });
       flight.onfinish = finish;
-      resumeHero();
     };
 
     // 전체 일정을 한 번에 예약한다. 단계마다 타이머로 이어 붙이면 메인 스레드가 바쁠 때 사이가 벌어진다.
@@ -315,18 +321,15 @@ export default function SiteIntro() {
       easing: EASE_SOFT,
     });
 
-    // 4) 완성된 로고를 잠깐 보여 준 뒤 퇴장.
-    let exitTimer: ReturnType<typeof setTimeout> | undefined;
-    colored.onfinish = () => {
-      exitTimer = setTimeout(() => exit(false), EXIT_AT - (SPREAD_AT + 1950));
-    };
+    // 4) 완성된 로고를 잠깐(HOLD) 보여 준 뒤 퇴장.
+    colored.onfinish = () => exit(false);
 
     skipRef.current = () => exit(true);
     window.addEventListener("keydown", onKey);
 
     return () => {
       disposed = true;
-      clearTimeout(exitTimer);
+      clearTimeout(resumeTimer);
       animations.forEach((animation) => animation.cancel());
       skipRef.current = null;
       window.removeEventListener("keydown", onKey);
