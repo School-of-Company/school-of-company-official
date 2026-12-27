@@ -1,5 +1,6 @@
 export { useReducedMotionSafe } from "./useReducedMotionSafe";
 export { useIsMobile } from "./useIsMobile";
+export { usePauseOffscreen } from "./usePauseOffscreen";
 export { useCountdown } from "./useCountdown";
 export type { TimeLeft } from "./useCountdown";
 export { useDeadlinePassed } from "./useDeadlinePassed";

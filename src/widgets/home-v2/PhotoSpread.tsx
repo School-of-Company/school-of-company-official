@@ -60,12 +60,21 @@ const PHOTOS: { src: string; alt: string; focus?: string; desktop: Spot; mobile:
   },
 ];
 
-// 위치 계산은 CSS가 맡는다. 화면 크기에 따라 좌표만 바꾸고, 스크롤은 진행도(--p) 하나만 넘긴다.
+// 출발·도착 자리는 바뀌지 않는 CSS 변수로 두고, 화면 크기에 따른 선택도 CSS가 맡는다.
 const spotVars = ({ from, to, scale }: Spot, prefix: string) => ({
-  [`--${prefix}x`]: `calc(var(--u) * ${from[0]} * (1 - var(--p)) + ${to[0]}vw * var(--p))`,
-  [`--${prefix}y`]: `calc(var(--u) * ${from[1]} * (1 - var(--p)) + ${to[1]}vh * var(--p))`,
-  [`--${prefix}s`]: `calc(1 - ${(1 - scale).toFixed(2)} * var(--p))`,
+  [`--${prefix}x0`]: `calc(var(--u) * ${from[0]})`,
+  [`--${prefix}y0`]: `calc(var(--u) * ${from[1]})`,
+  [`--${prefix}x1`]: `${to[0]}vw`,
+  [`--${prefix}y1`]: `${to[1]}vh`,
+  [`--${prefix}s1`]: scale,
 });
+
+// 진행도를 CSS 변수로 넘기면 스크롤할 때마다 아래 요소의 스타일을 모두 다시 계산한다.
+// 움직이는 요소의 transform만 직접 바꾼다.
+const spotTransform = (p: number) => {
+  const mix = (axis: string) => `calc(var(--${axis}0) * ${1 - p} + var(--${axis}1) * ${p})`;
+  return `translate(-50%, -50%) translate(${mix("x")}, ${mix("y")}) scale(calc(${1 - p} + var(--s1) * ${p}))`;
+};
 
 // 빈틈없이 뭉쳐 있던 사진들이 스크롤에 맞춰 화면 밖으로 흩어지고, 빈 가운데에서 문구가 커지며 드러난다.
 export default function PhotoSpread() {
@@ -75,14 +84,14 @@ export default function PhotoSpread() {
   const raw = useTransform(scrollYProgress, [0.08, 0.82], [0, 1]);
   // 스크롤의 거친 단계를 부드럽게 잇는다. 너무 무르면 손가락보다 늦게 따라와 모바일에서 밀리는 느낌이 난다.
   const p = useSpring(raw, { stiffness: 300, damping: 30, mass: 0.4, restDelta: 0.0005 });
+  const transform = useTransform(p, spotTransform);
   const textOpacity = useTransform(p, [0.35, 0.85], [0, 1]);
   const textScale = useTransform(p, [0.3, 1], [0.55, 1]);
 
   return (
     <section className="bg-bg pb-[clamp(96px,12vw,220px)]">
       <div ref={ref} className={reduce ? "" : "h-[280vh]"}>
-        <motion.div
-          style={{ "--p": reduce ? 1 : p } as CSSProperties}
+        <div
           // dvh는 모바일 주소창이 접히고 펴질 때마다 바뀌어 사진이 튄다. 바뀌지 않는 lvh로 고정한다.
           className="sticky top-0 h-lvh overflow-hidden [--u:min(0.9vw,1vh)] lg:[--u:min(0.8vw,1.35vh)]"
         >
@@ -97,10 +106,10 @@ export default function PhotoSpread() {
           </motion.h2>
 
           {PHOTOS.map((photo) => (
-            <div
+            <motion.div
               key={photo.src}
-              style={{ ...spotVars(photo.mobile, "m"), ...spotVars(photo.desktop, "d") } as CSSProperties}
-              className="absolute left-1/2 top-1/2 size-[calc(var(--u)*44)] will-change-transform [transform:translate(-50%,-50%)_translate(var(--mx),var(--my))_scale(var(--ms))] lg:size-[calc(var(--u)*28)] lg:[transform:translate(-50%,-50%)_translate(var(--dx),var(--dy))_scale(var(--ds))]"
+              style={{ transform: reduce ? spotTransform(1) : transform, ...spotVars(photo.mobile, "m"), ...spotVars(photo.desktop, "d") } as CSSProperties}
+              className="absolute left-1/2 top-1/2 size-[calc(var(--u)*44)] will-change-transform [--s1:var(--ms1)] [--x0:var(--mx0)] [--x1:var(--mx1)] [--y0:var(--my0)] [--y1:var(--my1)] lg:size-[calc(var(--u)*28)] lg:[--s1:var(--ds1)] lg:[--x0:var(--dx0)] lg:[--x1:var(--dx1)] lg:[--y0:var(--dy0)] lg:[--y1:var(--dy1)]"
             >
               <Image
                 src={photo.src}
@@ -110,9 +119,9 @@ export default function PhotoSpread() {
                 className="object-cover"
                 style={{ objectPosition: photo.focus }}
               />
-            </div>
+            </motion.div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

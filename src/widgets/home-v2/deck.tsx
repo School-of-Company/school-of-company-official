@@ -9,7 +9,7 @@ import {
   useMotionValue,
   useTransform,
 } from "framer-motion";
-import { EASE_OUT, useReducedMotionSafe } from "@/shared/lib";
+import { EASE_OUT, usePauseOffscreen, useReducedMotionSafe } from "@/shared/lib";
 
 // 소개 자료(Figma "학기")의 공통 레이아웃 조각들.
 
@@ -22,8 +22,11 @@ export const SOFT_BAND =
 // 섹션에 relative isolate를 주고 첫 자식으로 넣는다. 섹션 자체에 overflow를 걸지 않아 안쪽 sticky가 그대로 동작한다.
 // 큰 blur와 마스크는 매 프레임 다시 계산돼 스크롤이 끊긴다. 처음부터 번진 그라데이션을 그려 두고 CSS transform으로만 옮긴다.
 export function BandGlow() {
+  const ref = useRef<HTMLDivElement>(null);
+  usePauseOffscreen(ref);
+
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <div className="band-glow-a absolute top-[4%] -left-[20%] size-[min(72vw,980px)] bg-[radial-gradient(closest-side,rgba(255,59,92,0.13),rgba(255,59,92,0.07)_45%,transparent)] dark:bg-[radial-gradient(closest-side,rgba(255,59,92,0.2),rgba(255,59,92,0.1)_45%,transparent)]" />
       <div className="band-glow-b absolute -right-[20%] bottom-[3%] size-[min(62vw,840px)] bg-[radial-gradient(closest-side,rgba(225,29,72,0.1),rgba(225,29,72,0.05)_45%,transparent)] dark:bg-[radial-gradient(closest-side,rgba(225,29,72,0.14),rgba(225,29,72,0.07)_45%,transparent)]" />
       {/* 섹션 위아래 끝에서 빛이 선처럼 잘리지 않게 바탕색으로 덮어 풀어준다 */}

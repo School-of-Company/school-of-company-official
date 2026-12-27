@@ -109,8 +109,12 @@ export default function HeroV2() {
 
     // 히어로는 sticky라 본문에 완전히 덮인 뒤에도 화면 안에 남아 계속 그려진다.
     // 본문이 화면 맨 위에 닿으면(= 다 덮이면) 모두 멈추고, 다시 보이면 이어서 재생한다.
+    // 관찰을 시작할 때도 한 번 불리는데, 상태가 그대로면 인트로가 멈춰 둔 글자를 건드리지 않는다.
+    let wasCovered = false;
     const covered = new IntersectionObserver(
       ([entry]) => {
+        if (entry.isIntersecting === wasCovered) return;
+        wasCovered = entry.isIntersecting;
         root.toggleAttribute("data-covered", entry.isIntersecting);
         for (const a of animations) {
           if (entry.isIntersecting) a.pause();

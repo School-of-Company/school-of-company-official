@@ -53,7 +53,8 @@ export default function Header() {
         menuOpen
           ? "bg-bg border-b border-border"
           : scrolled
-            ? "frost bg-bg/50 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.35)] backdrop-blur-md"
+            ? // 배경 흐림은 스크롤하는 내내 다시 계산되므로 거의 불투명한 면을 쓴다.
+              "bg-bg/94 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.35)]"
             : "bg-transparent"
       }`}
     >
