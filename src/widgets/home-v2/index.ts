@@ -1,5 +1,4 @@
 export { default as HeroV2 } from "./HeroV2";
-export { default as Intro } from "./Intro";
 export { default as PhotoSpread } from "./PhotoSpread";
 export { default as Stats } from "./Stats";
 export { default as FeaturedProjects } from "./FeaturedProjects";
