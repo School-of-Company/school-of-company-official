@@ -6,7 +6,6 @@ import {
   FeaturedProjects,
   HeroV2,
   History,
-  Intro,
   Members,
   PhotoSpread,
   Stats,
@@ -26,7 +25,6 @@ export default function HomePage() {
             aria-hidden
             className="pointer-events-none absolute inset-x-0 bottom-full h-[clamp(96px,14vw,240px)] bg-linear-to-t from-bg to-transparent"
           />
-          <Intro />
           <PhotoSpread />
           <Stats />
           <FeaturedProjects />
